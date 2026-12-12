@@ -75,6 +75,10 @@
         </div>
         <h1 class="text-2xl font-bold text-white">Welcome to DAS567</h1>
         <p class="text-slate-400 text-xs mt-1">New Users Get <span class="text-amber-400 font-bold">20 FREE Bonus Points</span> on First Device Signup!</p>
+        <div id="cloud-sync-pill" class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-400 font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Live Cloud Connected</span>
+        </div>
       </div>
 
       <!-- Step 1: Enter Mobile Number -->
@@ -358,17 +362,22 @@
           <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-xs font-extrabold">ADMIN</span>
           <h2 class="font-bold text-white text-base">DAS567 Control Panel</h2>
         </div>
-        <button onclick="exitAdmin()" class="text-xs bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg font-semibold">
-          Exit Admin
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="forcePullCloudNow()" title="Refresh Live Data" class="text-xs bg-sky-500/20 text-sky-400 border border-sky-500/30 px-2.5 py-1.5 rounded-lg font-semibold">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+          <button onclick="exitAdmin()" class="text-xs bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg font-semibold">
+            Exit Admin
+          </button>
+        </div>
       </header>
 
       <!-- Admin Navigation Tabs -->
       <div class="flex overflow-x-auto border-b border-slate-800 bg-slate-900/60 px-2 py-2 gap-1.5 no-scrollbar">
+        <button onclick="switchAdminTab('users')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="users">Users & History</button>
         <button onclick="switchAdminTab('results')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap tab-active" data-atab="results">Results & Auto-Sync</button>
         <button onclick="switchAdminTab('charts')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="charts">Charts Editor (100D)</button>
         <button onclick="switchAdminTab('games')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="games">20 Games (ON/OFF)</button>
-        <button onclick="switchAdminTab('users')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="users">Users & History</button>
         <button onclick="switchAdminTab('deposits')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="deposits">Deposits</button>
         <button onclick="switchAdminTab('withdrawals')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="withdrawals">Withdrawals</button>
         <button onclick="switchAdminTab('settings')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="settings">Settings</button>
@@ -393,6 +402,14 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// ==================== FIREBASE REALTIME CLOUD DATABASE CONFIG ====================
+const FIREBASE_DB_URL = 'https://das567-28f74-default-rtdb.firebaseio.com';
+const STORAGE_KEY = 'das567_app_db_v11';
+const UPI_ID = '7019532346@ybl';
+const MERCHANT_NAME = 'DAS567 Gaming';
+const DEFAULT_SOURCE_URL = 'https://okboss.world/';
+const CHART_DAYS_COUNT = 108;
+
 // ==================== DEVICE FINGERPRINT / LOCK ID ====================
 function getDeviceId() {
   let devId = localStorage.getItem('das567_device_unique_id');
@@ -402,13 +419,6 @@ function getDeviceId() {
   }
   return devId;
 }
-
-// ==================== DATABASE & ALL 20 GAMES INITIAL STATE ====================
-const STORAGE_KEY = 'das567_app_db_v10';
-const UPI_ID = '7019532346@ybl';
-const MERCHANT_NAME = 'DAS567 Gaming';
-const DEFAULT_SOURCE_URL = 'https://okboss.world/';
-const CHART_DAYS_COUNT = 108;
 
 const GAME_RATES = {
   'Single Digit': 9.5,
@@ -543,28 +553,32 @@ function buildInitialCharts(gamesList = ALL_20_GAMES, oldCharts = {}) {
   return charts;
 }
 
-function loadDB() {
-  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('das567_app_db_v9');
-  if (raw) {
-    const parsed = JSON.parse(raw);
-    if (!parsed.resultHistory) parsed.resultHistory = [];
-    if (!parsed.claimedDevices) parsed.claimedDevices = {};
-    if (!parsed.sourceUrl || parsed.sourceUrl === 'https://sattamatkajodi.com/') {
-      parsed.sourceUrl = DEFAULT_SOURCE_URL;
-    }
-    if (!parsed.charts) parsed.charts = {};
-
-    parsed.games.forEach((g, idx) => {
-      if (!parsed.charts[g.id] || parsed.charts[g.id].length < 100) {
-        parsed.charts[g.id] = generate100DayMonSatEntries(idx, parsed.charts[g.id] || []);
-      }
-    });
-
-    checkAndPerform1AMReset(parsed, false);
-    return parsed;
+function normalizeDBStructure(parsed) {
+  if (!parsed || typeof parsed !== 'object') return createDefaultDB();
+  if (!parsed.adminPin) parsed.adminPin = '1234';
+  if (!parsed.supportWhatsapp) parsed.supportWhatsapp = '917019532346';
+  if (parsed.signupBonusAmount === undefined) parsed.signupBonusAmount = 20;
+  if (!parsed.sourceUrl) parsed.sourceUrl = DEFAULT_SOURCE_URL;
+  if (!parsed.resultHistory) parsed.resultHistory = [];
+  if (!parsed.claimedDevices) parsed.claimedDevices = {};
+  if (!parsed.users) parsed.users = {};
+  if (!parsed.deposits) parsed.deposits = [];
+  if (!parsed.withdrawals) parsed.withdrawals = [];
+  if (!parsed.bets) parsed.bets = [];
+  if (!parsed.games || !Array.isArray(parsed.games) || !parsed.games.length) {
+    parsed.games = ALL_20_GAMES;
   }
+  if (!parsed.charts) parsed.charts = {};
+  parsed.games.forEach((g, idx) => {
+    if (!parsed.charts[g.id] || parsed.charts[g.id].length < 100) {
+      parsed.charts[g.id] = generate100DayMonSatEntries(idx, parsed.charts[g.id] || []);
+    }
+  });
+  return parsed;
+}
 
-  const initial = {
+function createDefaultDB() {
+  return {
     adminPin: '1234',
     supportWhatsapp: '917019532346',
     signupBonusAmount: 20,
@@ -581,12 +595,95 @@ function loadDB() {
     bets: [],
     resultHistory: []
   };
-  saveDB(initial);
+}
+
+function loadDB() {
+  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('das567_app_db_v10');
+  if (raw) {
+    const parsed = normalizeDBStructure(JSON.parse(raw));
+    checkAndPerform1AMReset(parsed, false);
+    return parsed;
+  }
+  const initial = createDefaultDB();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
   return initial;
+}
+
+// ==================== REALTIME FIREBASE CLOUD SYNC ENGINE ====================
+let isCloudPushing = false;
+let currentPageName = 'home';
+let currentAdminTabName = 'users';
+
+async function pushDBToCloud(dataObj) {
+  try {
+    isCloudPushing = true;
+    await fetch(`${FIREBASE_DB_URL}/das567_state.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dataObj)
+    });
+  } catch (e) {
+    console.warn('Cloud push offline:', e);
+  } finally {
+    setTimeout(() => { isCloudPushing = false; }, 500);
+  }
+}
+
+async function pullDBFromCloud(forceNotify = false) {
+  if (isCloudPushing) return;
+  try {
+    const resp = await fetch(`${FIREBASE_DB_URL}/das567_state.json`, { cache: 'no-store' });
+    if (!resp.ok) return;
+    const cloudData = await resp.json();
+
+    if (cloudData && typeof cloudData === 'object') {
+      const normalized = normalizeDBStructure(cloudData);
+      const oldJson = JSON.stringify(db);
+      const newJson = JSON.stringify(normalized);
+
+      if (oldJson !== newJson) {
+        db = normalized;
+        localStorage.setItem(STORAGE_KEY, newJson);
+        refreshActiveScreenUI();
+        if (forceNotify) showToast('Live Cloud Data Synced!');
+      } else if (forceNotify) {
+        showToast('All data is already up to date!');
+      }
+    } else {
+      // First time initialization in Firebase Cloud
+      await pushDBToCloud(db);
+    }
+  } catch (e) {
+    if (forceNotify) showToast('Cloud connection error. Check internet.');
+  }
+}
+
+function refreshActiveScreenUI() {
+  if (!document.getElementById('screen-main').classList.contains('hidden')) {
+    updateHeaderPoints();
+    // Avoid overwriting user input while typing on play / add-cash / withdraw screens
+    if (['home', 'charts', 'deposit-history', 'withdraw-history', 'my-bids'].includes(currentPageName)) {
+      navigate(currentPageName, true);
+    }
+  } else if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+    if (!adminInspectPhone && ['users', 'deposits', 'withdrawals', 'results'].includes(currentAdminTabName)) {
+      switchAdminTab(currentAdminTabName, true);
+    }
+  }
 }
 
 function saveDB(data) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  pushDBToCloud(data);
+}
+
+// Poll Firebase Cloud every 4 seconds so Admin & all Customers stay 100% live in sync
+setInterval(() => {
+  pullDBFromCloud(false);
+}, 4000);
+
+async function forcePullCloudNow() {
+  await pullDBFromCloud(true);
 }
 
 let db = loadDB();
@@ -712,48 +809,6 @@ async function syncFromExternalWebsite(silent = false) {
       }
     }
   });
-
-  try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(rawHtml, 'text/html');
-    const anchors = Array.from(doc.querySelectorAll('a[href]'));
-    const baseOrigin = new URL(targetUrl).origin;
-
-    for (const game of db.games) {
-      if (game.isManualOnly) continue;
-      const keywords = (game.syncKeywords && game.syncKeywords.length) ? game.syncKeywords : [game.name.toUpperCase()];
-
-      const chartLink = anchors.find(a => {
-        const href = (a.getAttribute('href') || '').toLowerCase();
-        const text = (a.textContent || '').toUpperCase();
-        const isChartHref = href.includes('panel') || href.includes('chart');
-        if (!isChartHref) return false;
-        return keywords.some(kw => href.includes(kw.toLowerCase().replace(/\s+/g, '-')) || text.includes(kw));
-      });
-
-      if (chartLink) {
-        let fullChartUrl = chartLink.getAttribute('href');
-        if (fullChartUrl.startsWith('/')) fullChartUrl = baseOrigin + fullChartUrl;
-        else if (!fullChartUrl.startsWith('http')) fullChartUrl = baseOrigin + '/' + fullChartUrl;
-
-        const chartHtml = await fetchHtmlViaProxy(fullChartUrl);
-        if (chartHtml) {
-          const chartText = chartHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-          const triplets = chartText.match(/\b(\d{3})\s+(\d{2})\s+(\d{3})\b/g);
-          if (triplets && triplets.length >= 6 && db.charts[game.id]) {
-            triplets.slice(0, Math.min(triplets.length, db.charts[game.id].length)).forEach((t, i) => {
-              const parts = t.trim().split(/\s+/);
-              if (parts.length === 3 && db.charts[game.id][i]) {
-                db.charts[game.id][i].openPanna = parts[0];
-                db.charts[game.id][i].jodi = parts[1];
-                db.charts[game.id][i].closePanna = parts[2];
-              }
-            });
-          }
-        }
-      }
-    }
-  } catch (e) {}
 
   db.lastSyncTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   saveDB(db);
@@ -959,15 +1014,16 @@ function closeAdminModal() {
   document.getElementById('admin-pin-modal').classList.add('hidden');
 }
 
-function verifyAdminPin() {
+async function verifyAdminPin() {
   const entered = document.getElementById('admin-pin-input').value;
+  await pullDBFromCloud(false);
   if (entered === db.adminPin) {
     closeAdminModal();
     document.getElementById('screen-login').classList.add('hidden');
     document.getElementById('screen-main').classList.add('hidden');
     document.getElementById('screen-admin').classList.remove('hidden');
-    switchAdminTab('results');
-    showToast('Welcome Admin!');
+    switchAdminTab('users');
+    showToast('Welcome Admin! Live Cloud Synced.');
   } else {
     showToast('Invalid Admin PIN!');
   }
@@ -984,7 +1040,7 @@ function exitAdmin() {
   }
 }
 
-// ==================== AUTH FLOW ====================
+// ==================== AUTH FLOW (CLOUD SYNCED) ====================
 function resetLoginScreen() {
   document.getElementById('login-step-1').classList.remove('hidden');
   document.getElementById('login-step-existing').classList.add('hidden');
@@ -994,11 +1050,14 @@ function resetLoginScreen() {
   document.getElementById('new-user-pin').value = '';
 }
 
-function checkMobileNumber() {
+async function checkMobileNumber() {
   const phone = document.getElementById('login-phone').value.trim();
   if (!/^[6-9]\d{9}$/.test(phone)) {
     return showToast('Enter a valid 10-digit Indian mobile number');
   }
+  showToast('Checking account...');
+  await pullDBFromCloud(false);
+
   pendingPhone = phone;
   document.getElementById('login-step-1').classList.add('hidden');
 
@@ -1038,12 +1097,14 @@ function loginExistingUser() {
   showToast(`Welcome back ${user.name}! Your ${user.points} points & history are restored.`);
 }
 
-function registerNewUser() {
+async function registerNewUser() {
   const name = document.getElementById('new-user-name').value.trim();
   const pin = document.getElementById('new-user-pin').value.trim();
 
   if (!name) return showToast('Please enter your Full Name');
   if (!/^\d{4}$/.test(pin)) return showToast('Please set a valid 4-digit numeric PIN');
+
+  await pullDBFromCloud(false);
   if (db.users[pendingPhone]) return showToast('Account already exists for this number!');
 
   const deviceId = getDeviceId();
@@ -1097,7 +1158,8 @@ function enterMainApp() {
 }
 
 // ==================== NAVIGATION ====================
-function navigate(page) {
+function navigate(page, isBackgroundRefresh = false) {
+  currentPageName = page;
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.classList.remove('text-amber-400');
     btn.classList.add('text-slate-400');
@@ -1121,8 +1183,8 @@ function navigate(page) {
 
 // ==================== DEPOSIT HISTORY PAGE ====================
 function renderDepositHistoryPage(container) {
-  db = loadDB();
   const user = getUser();
+  if (!user) return;
   const allMyDeps = db.deposits.filter(d => d.phone === user.phone);
   const filters = ['ALL', 'Accepted', 'Pending', 'Rejected', 'Cancelled'];
 
@@ -1215,8 +1277,8 @@ function userCancelDeposit(depId) {
 
 // ==================== WITHDRAW HISTORY PAGE ====================
 function renderWithdrawHistoryPage(container) {
-  db = loadDB();
   const user = getUser();
+  if (!user) return;
   const allMyWds = db.withdrawals.filter(w => w.phone === user.phone);
   const filters = ['ALL', 'Withdraw Submit', 'Withdraw Process', 'Withdraw Success', 'Withdraw Reject'];
 
@@ -1430,7 +1492,6 @@ function groupRowsIntoWeeklyGrid(rows) {
 }
 
 function renderChartsPage(container) {
-  db = loadDB();
   const game = db.games.find(g => g.id === selectedChartGameId) || db.games[0];
   const rows = db.charts[game.id] || [];
   const weeklyRows = groupRowsIntoWeeklyGrid(rows);
@@ -1535,7 +1596,6 @@ function viewGameChartDirectly(gameId) {
 
 // ==================== HOME (ALL 20 GAMES LIST) ====================
 function renderHome(container) {
-  db = loadDB();
   let html = `
     <div class="flex items-center justify-between">
       <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">All Markets (${db.games.length})</h2>
@@ -2192,8 +2252,10 @@ function openSupport() {
 }
 
 // ==================== ADMIN PANEL LOGIC ====================
-function switchAdminTab(tab) {
-  adminInspectPhone = null;
+function switchAdminTab(tab, isBackgroundRefresh = false) {
+  currentAdminTabName = tab;
+  if (!isBackgroundRefresh) adminInspectPhone = null;
+
   document.querySelectorAll('.admin-tab').forEach(btn => {
     btn.classList.remove('tab-active');
     btn.classList.add('bg-slate-800', 'text-slate-300');
@@ -2723,7 +2785,10 @@ function renderAdminUsers(el) {
 
   const userList = Object.values(db.users);
   el.innerHTML = `
-    <h3 class="text-xs font-bold text-slate-300 uppercase">Registered Customers (${userList.length})</h3>
+    <div class="flex items-center justify-between">
+      <h3 class="text-xs font-bold text-slate-300 uppercase">Registered Customers (${userList.length})</h3>
+      <span class="text-[10px] text-emerald-400 font-semibold"><i class="fas fa-cloud mr-1"></i> Live Cloud</span>
+    </div>
     <p class="text-[11px] text-slate-400">Tap any customer to inspect bank details, PIN & full history.</p>
     <div class="space-y-2">
       ${userList.length ? userList.map(u => `
@@ -2936,10 +3001,13 @@ function saveAdminSettings() {
   showToast('Settings Updated!');
 }
 
-// ==================== BOOT APP ====================
-if (currentUserPhone && db.users[currentUserPhone]) {
-  enterMainApp();
-}
+// ==================== BOOT APP & INITIAL CLOUD SYNC ====================
+(async function bootApp() {
+  await pullDBFromCloud(false);
+  if (currentUserPhone && db.users[currentUserPhone]) {
+    enterMainApp();
+  }
+})();
 </script>
 </body>
 </html>
