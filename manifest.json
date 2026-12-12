@@ -1,17 +1,20 @@
 {
+  "id": "/Das567/",
   "name": "DAS567 Official App",
   "short_name": "DAS567",
-  "start_url": "./index.html",
+  "description": "DAS567 Official Live Market Results and Panel Charts Application",
+  "start_url": "/Das567/index.html",
+  "scope": "/Das567/",
   "display": "standalone",
   "background_color": "#0b0f19",
   "theme_color": "#0b0f19",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://via.placeholder.com/512/f59e0b/0b0f19.png?text=DAS567",
+      "src": "https://dummyimage.com/512x512/f59e0b/0b0f19.png&text=DAS567",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
