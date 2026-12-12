@@ -1,1 +1,2960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>DAS567 - Official Gaming App</title>
+  <link rel="manifest" id="manifest-link" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    .card-bg {
+      background: #131b2e;
+      border: 1px solid #1e293b;
+    }
+    .input-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #fff;
+      transition: all 0.2s;
+    }
+    .input-box:focus {
+      outline: none;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2);
+    }
+    .tab-active {
+      background: #f59e0b;
+      color: #0b0f19;
+      font-weight: 700;
+    }
+    .matka-chart-table {
+      background-color: #fffdf5;
+      color: #111827;
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .matka-chart-table th, .matka-chart-table td {
+      border: 1px solid #cbd5e1;
+      padding: 3px 1px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .matka-chart-table thead th {
+      background-color: #f59e0b;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 10px;
+      padding: 6px 2px;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+  <div id="app" class="w-full max-w-md min-h-screen bg-[#0b0f19] shadow-2xl relative flex flex-col">
+
+    <!-- ==================== 1. LOGIN / REGISTER SCREEN ==================== -->
+    <div id="screen-login" class="flex-1 flex flex-col justify-center p-6">
+      <div class="text-center mb-7">
+        <div id="secret-admin-trigger" onclick="handleSecretTap()" class="px-5 h-20 rounded-2xl gold-gradient mx-auto inline-flex items-center justify-center shadow-lg shadow-amber-500/20 mb-4 cursor-pointer active:scale-95 transition">
+          <span class="text-3xl font-extrabold text-slate-950 tracking-wider">DAS567</span>
+        </div>
+        <h1 class="text-2xl font-bold text-white">Welcome to DAS567</h1>
+        <p class="text-slate-400 text-xs mt-1">New Users Get <span class="text-amber-400 font-bold">20 FREE Bonus Points</span> on First Device Signup!</p>
+      </div>
+
+      <!-- Step 1: Enter Mobile Number -->
+      <div id="login-step-1" class="card-bg rounded-2xl p-6 space-y-4">
+        <div>
+          <label class="text-xs text-slate-400 font-medium block mb-1.5">Mobile Number</label>
+          <div class="flex">
+            <span class="inline-flex items-center px-3 rounded-l-xl bg-slate-800 border border-r-0 border-slate-700 text-slate-300 text-sm font-semibold">+91</span>
+            <input type="tel" id="login-phone" maxlength="10" placeholder="Enter 10-digit mobile number" class="input-box w-full px-4 py-3 rounded-r-xl text-sm font-semibold tracking-wider" />
+          </div>
+        </div>
+        <button onclick="checkMobileNumber()" class="w-full gold-gradient text-slate-950 font-bold py-3.5 rounded-xl shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
+          <span>Continue</span>
+          <i class="fas fa-arrow-right"></i>
+        </button>
+      </div>
+
+      <!-- Step 2A: Existing User Login -->
+      <div id="login-step-existing" class="hidden card-bg rounded-2xl p-6 space-y-4">
+        <div class="bg-blue-500/10 border border-blue-500/30 rounded-xl p-3 text-center">
+          <p class="text-xs text-blue-300 font-semibold">Welcome Back, <span id="existing-user-name" class="text-white"></span>!</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Account found for +91 <span id="existing-user-phone" class="font-bold text-amber-400"></span></p>
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 font-medium block mb-1.5">Enter Your 4-Digit Security PIN</label>
+          <input type="password" id="existing-pin" maxlength="4" inputmode="numeric" placeholder="• • • •" class="input-box w-full px-4 py-3 rounded-xl text-center text-xl font-extrabold tracking-[0.5em]" />
+        </div>
+
+        <button onclick="loginExistingUser()" class="w-full gold-gradient text-slate-950 font-bold py-3.5 rounded-xl shadow-lg hover:opacity-95 transition">
+          Login & Restore My Points
+        </button>
+        <button onclick="resetLoginScreen()" class="w-full text-xs text-slate-400 hover:text-white pt-1">
+          ← Change Mobile Number
+        </button>
+      </div>
+
+      <!-- Step 2B: New User Registration -->
+      <div id="login-step-new" class="hidden card-bg rounded-2xl p-6 space-y-4">
+        <div id="bonus-status-banner" class="rounded-xl p-3 text-center"></div>
+
+        <div>
+          <label class="text-xs text-slate-400 font-medium block mb-1">Full Name</label>
+          <input type="text" id="new-user-name" placeholder="Enter your name" class="input-box w-full px-4 py-3 rounded-xl text-sm" />
+        </div>
+
+        <div>
+          <label class="text-xs text-slate-400 font-medium block mb-1">Create 4-Digit Security PIN (Remember this to re-login)</label>
+          <input type="password" id="new-user-pin" maxlength="4" inputmode="numeric" placeholder="Set 4-digit PIN (e.g. 1234)" class="input-box w-full px-4 py-3 rounded-xl text-center text-lg font-bold tracking-[0.4em]" />
+        </div>
+
+        <button onclick="registerNewUser()" class="w-full gold-gradient text-slate-950 font-bold py-3.5 rounded-xl shadow-lg hover:opacity-95 transition">
+          Create Account & Start
+        </button>
+        <button onclick="resetLoginScreen()" class="w-full text-xs text-slate-400 hover:text-white pt-1">
+          ← Change Mobile Number
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. MAIN CUSTOMER APP ==================== -->
+    <div id="screen-main" class="hidden flex-1 flex flex-col">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-[#0b0f19]/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="header-secret-trigger" onclick="handleSecretTap()" class="px-2.5 h-9 rounded-lg gold-gradient flex items-center justify-center font-extrabold text-slate-950 text-xs cursor-pointer tracking-wider">DAS567</div>
+          <div>
+            <h1 class="font-bold text-base leading-none tracking-wide text-white">DAS567</h1>
+            <span id="header-username" class="text-[11px] text-slate-400">Player</span>
+          </div>
+        </div>
+
+        <!-- Right Side: Points Block + 3-Dots Menu -->
+        <div class="flex items-center gap-2">
+          <div onclick="navigate('deposit-history')" class="bg-slate-900 border border-amber-500/40 rounded-xl px-3 py-1.5 flex items-center gap-2 cursor-pointer">
+            <i class="fas fa-coins text-amber-400 text-sm"></i>
+            <div class="text-right">
+              <div class="text-[9px] uppercase tracking-wider text-slate-400 leading-none">Points</div>
+              <div id="header-points" class="text-sm font-extrabold text-amber-400 leading-tight">0</div>
+            </div>
+          </div>
+
+          <!-- Top Right 3-Dot Menu -->
+          <div class="relative">
+            <button onclick="toggleTopMenu(event)" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 active:scale-95 transition">
+              <i class="fas fa-ellipsis-v"></i>
+            </button>
+            <div id="top-dots-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden z-50">
+              <button onclick="menuNavigate('deposit-history')" class="w-full px-4 py-3 text-left text-xs font-semibold text-white hover:bg-slate-800 flex items-center gap-2.5 border-b border-slate-800">
+                <i class="fas fa-arrow-circle-down text-emerald-400 w-4"></i>
+                <span>Deposit History</span>
+              </button>
+              <button onclick="menuNavigate('withdraw-history')" class="w-full px-4 py-3 text-left text-xs font-semibold text-white hover:bg-slate-800 flex items-center gap-2.5 border-b border-slate-800">
+                <i class="fas fa-arrow-circle-up text-amber-400 w-4"></i>
+                <span>Withdraw History</span>
+              </button>
+              <button onclick="menuNavigate('charts')" class="w-full px-4 py-3 text-left text-xs font-semibold text-white hover:bg-slate-800 flex items-center gap-2.5 border-b border-slate-800">
+                <i class="fas fa-table text-sky-400 w-4"></i>
+                <span>Charts (100+ Days)</span>
+              </button>
+              <button onclick="openGameRatesModal()" class="w-full px-4 py-3 text-left text-xs font-semibold text-white hover:bg-slate-800 flex items-center gap-2.5 border-b border-slate-800">
+                <i class="fas fa-trophy text-amber-400 w-4"></i>
+                <span>Game Rate</span>
+              </button>
+              <button onclick="menuNavigate('terms')" class="w-full px-4 py-3 text-left text-xs font-semibold text-white hover:bg-slate-800 flex items-center gap-2.5 border-b border-slate-800">
+                <i class="fas fa-file-contract text-purple-400 w-4"></i>
+                <span>Terms & Conditions</span>
+              </button>
+              <button onclick="exitApp()" class="w-full px-4 py-3 text-left text-xs font-semibold text-red-400 hover:bg-slate-800 flex items-center gap-2.5">
+                <i class="fas fa-sign-out-alt w-4"></i>
+                <span>App Exit / Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Action Buttons Bar -->
+      <div class="grid grid-cols-3 gap-2.5 p-4 pb-2">
+        <button onclick="navigate('add-cash')" class="card-bg hover:border-emerald-500/50 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-9 h-9 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-base">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-200">Add Cash</span>
+        </button>
+
+        <button onclick="navigate('withdraw')" class="card-bg hover:border-amber-500/50 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-9 h-9 rounded-full bg-amber-500/15 text-amber-400 flex items-center justify-center text-base">
+            <i class="fas fa-university"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-200">Withdraw</span>
+        </button>
+
+        <button onclick="openSupport()" class="card-bg hover:border-sky-500/50 rounded-xl p-3 flex flex-col items-center justify-center gap-1.5 transition active:scale-95">
+          <div class="w-9 h-9 rounded-full bg-sky-500/15 text-sky-400 flex items-center justify-center text-base">
+            <i class="fab fa-whatsapp"></i>
+          </div>
+          <span class="text-xs font-semibold text-slate-200">Support</span>
+        </button>
+      </div>
+
+      <!-- Live Clock Banner -->
+      <div class="px-4 pt-1 flex items-center justify-between text-[11px] text-slate-400">
+        <span><i class="fas fa-shield-alt text-emerald-400 mr-1"></i> ID: <strong id="banner-phone" class="text-slate-200"></strong></span>
+        <span>Time: <strong id="live-clock" class="text-amber-400 font-mono">--:--:--</strong></span>
+      </div>
+
+      <!-- Dynamic Content Area -->
+      <main id="main-content" class="flex-1 p-4 pb-24 space-y-4 overflow-y-auto"></main>
+
+      <!-- Bottom Navigation -->
+      <nav class="fixed bottom-0 w-full max-w-md bg-[#111827] border-t border-slate-800 grid grid-cols-4 py-2 z-20">
+        <button onclick="navigate('home')" class="nav-btn flex flex-col items-center text-amber-400 text-xs gap-1" data-tab="home">
+          <i class="fas fa-gamepad text-base"></i>
+          <span>Games</span>
+        </button>
+        <button onclick="navigate('charts')" class="nav-btn flex flex-col items-center text-slate-400 text-xs gap-1" data-tab="charts">
+          <i class="fas fa-table text-base"></i>
+          <span>Charts</span>
+        </button>
+        <button onclick="navigate('my-bids')" class="nav-btn flex flex-col items-center text-slate-400 text-xs gap-1" data-tab="my-bids">
+          <i class="fas fa-history text-base"></i>
+          <span>My Bids</span>
+        </button>
+        <button onclick="navigate('withdraw-history')" class="nav-btn flex flex-col items-center text-slate-400 text-xs gap-1" data-tab="withdraw-history">
+          <i class="fas fa-wallet text-base"></i>
+          <span>Withdrawals</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== 3. GAME RATES MODAL ==================== -->
+    <div id="game-rates-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="card-bg w-full max-w-md rounded-2xl p-5 border border-amber-500/40 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <i class="fas fa-trophy text-amber-400 text-lg"></i>
+            <h3 class="text-base font-bold text-white">DAS567 Game Rate Chart</h3>
+          </div>
+          <button onclick="closeGameRatesModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="bg-slate-900/90 border border-amber-500/30 rounded-xl p-3 mb-4">
+          <div class="text-[11px] text-amber-400 font-semibold mb-2"><i class="fas fa-calculator mr-1"></i> Instant Winning Calculator</div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">Select Game Type</label>
+              <select id="calc-game-type" onchange="updateRateCalc()" class="input-box w-full px-2.5 py-2 rounded-lg text-xs">
+                <option value="9.5">Single Digit (9.5x)</option>
+                <option value="95">Jodi Digit (95x)</option>
+                <option value="150" selected>Single Panna (150x)</option>
+                <option value="300">Double Panna (300x)</option>
+                <option value="600">Triple Panna (600x)</option>
+                <option value="1000">Half Sangam (1000x)</option>
+                <option value="10000">Full Sangam (10000x)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">Enter Points (e.g. 5)</label>
+              <input type="number" id="calc-points" value="5" min="1" oninput="updateRateCalc()" class="input-box w-full px-2.5 py-2 rounded-lg text-xs font-bold text-amber-400" />
+            </div>
+          </div>
+          <div class="mt-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2 text-center">
+            <span id="calc-formula-text" class="text-xs font-extrabold text-emerald-400">150 × 5 = ₹750</span>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-slate-700">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-amber-400 text-[11px] uppercase">
+                <th class="py-2.5 px-3 border-b border-slate-700">Game Type</th>
+                <th class="py-2.5 px-2 border-b border-slate-700 text-center">Rate (₹10)</th>
+                <th class="py-2.5 px-3 border-b border-slate-700 text-right">Example (5 Pts)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-xs">
+              <tr class="bg-slate-900/40">
+                <td class="py-2.5 px-3 font-semibold text-white">Single Digit</td>
+                <td class="py-2.5 px-2 text-center text-slate-300">10 → 95</td>
+                <td class="py-2.5 px-3 text-right font-bold text-emerald-400">9.5 × 5 = 47.5</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-white">Jodi Digit</td>
+                <td class="py-2.5 px-2 text-center text-slate-300">10 → 950</td>
+                <td class="py-2.5 px-3 text-right font-bold text-emerald-400">95 × 5 = 475</td>
+              </tr>
+              <tr class="bg-slate-900/40">
+                <td class="py-2.5 px-3 font-semibold text-white">Single Panna</td>
+                <td class="py-2.5 px-2 text-center text-slate-300">10 → 1,500</td>
+                <td class="py-2.5 px-3 text-right font-bold text-emerald-400">150 × 5 = 750</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-white">Double Panna</td>
+                <td class="py-2.5 px-2 text-center text-slate-300">10 → 3,000</td>
+                <td class="py-2.5 px-3 text-right font-bold text-emerald-400">300 × 5 = 1,500</td>
+              </tr>
+              <tr class="bg-slate-900/40">
+                <td class="py-2.5 px-3 font-semibold text-white">Triple Panna</td>
+                <td class="py-2.5 px-2 text-center text-slate-300">10 → 6,000</td>
+                <td class="py-2.5 px-3 text-right font-bold text-emerald-400">600 × 5 = 3,000</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-white">Half Sangam</td>
+                <td class="py-2.5 px-2 text-center text-slate-300">10 → 10,000</td>
+                <td class="py-2.5 px-3 text-right font-bold text-emerald-400">1000 × 5 = 5,000</td>
+              </tr>
+              <tr class="bg-slate-900/40">
+                <td class="py-2.5 px-3 font-semibold text-white">Full Sangam</td>
+                <td class="py-2.5 px-2 text-center text-slate-300">10 → 1,00,000</td>
+                <td class="py-2.5 px-3 text-right font-bold text-amber-400">10000 × 5 = 50,000</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button onclick="closeGameRatesModal()" class="w-full mt-4 gold-gradient text-slate-950 font-bold py-2.5 rounded-xl text-sm">Close</button>
+      </div>
+    </div>
+
+    <!-- ==================== 4. SECRET ADMIN PIN MODAL ==================== -->
+    <div id="admin-pin-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="card-bg w-full max-w-xs rounded-2xl p-6 text-center space-y-4 border border-amber-500/40">
+        <div class="w-12 h-12 rounded-full bg-amber-500/20 text-amber-400 mx-auto flex items-center justify-center text-xl">
+          <i class="fas fa-user-shield"></i>
+        </div>
+        <h3 class="text-lg font-bold text-white">Admin Access Only</h3>
+        <p class="text-xs text-slate-400">Enter Admin Security PIN (Default: 1234)</p>
+        <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" class="input-box w-full py-3 rounded-xl text-center text-xl tracking-[0.5em] font-bold" />
+        <div class="flex gap-2">
+          <button onclick="closeAdminModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-sm font-semibold">Cancel</button>
+          <button onclick="verifyAdminPin()" class="flex-1 py-2.5 rounded-xl gold-gradient text-slate-950 text-sm font-bold">Unlock</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 5. ADMIN PANEL SCREEN ==================== -->
+    <div id="screen-admin" class="hidden flex-1 flex flex-col bg-[#090d16]">
+      <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-xs font-extrabold">ADMIN</span>
+          <h2 class="font-bold text-white text-base">DAS567 Control Panel</h2>
+        </div>
+        <button onclick="exitAdmin()" class="text-xs bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg font-semibold">
+          Exit Admin
+        </button>
+      </header>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="flex overflow-x-auto border-b border-slate-800 bg-slate-900/60 px-2 py-2 gap-1.5 no-scrollbar">
+        <button onclick="switchAdminTab('results')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap tab-active" data-atab="results">Results & Auto-Sync</button>
+        <button onclick="switchAdminTab('charts')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="charts">Charts Editor (100D)</button>
+        <button onclick="switchAdminTab('games')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="games">20 Games (ON/OFF)</button>
+        <button onclick="switchAdminTab('users')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="users">Users & History</button>
+        <button onclick="switchAdminTab('deposits')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="deposits">Deposits</button>
+        <button onclick="switchAdminTab('withdrawals')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="withdrawals">Withdrawals</button>
+        <button onclick="switchAdminTab('settings')" class="admin-tab px-3 py-1.5 rounded-lg text-xs whitespace-nowrap bg-slate-800 text-slate-300" data-atab="settings">Settings</button>
+      </div>
+
+      <div id="admin-content" class="flex-1 p-4 space-y-4 overflow-y-auto pb-10"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 border border-amber-500/50 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2">
+      <i class="fas fa-info-circle text-amber-400"></i>
+      <span id="toast-msg"></span>
+    </div>
+
+  </div>
+
+<script>
+// ==================== PWA MANIFEST SETUP ====================
+const manifestData = {
+  name: "DAS567 Official App",
+  short_name: "DAS567",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#0b0f19",
+  theme_color: "#0b0f19",
+  icons: [{
+    src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23f59e0b'/><text x='50' y='62' font-size='26' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%230b0f19'>DAS567</text></svg>",
+    sizes: "192x192",
+    type: "image/svg+xml"
+  }]
+};
+document.getElementById('manifest-link').setAttribute('href', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestData)));
+
+// ==================== DEVICE FINGERPRINT / LOCK ID ====================
+function getDeviceId() {
+  let devId = localStorage.getItem('das567_device_unique_id');
+  if (!devId) {
+    devId = 'DEV-' + Math.random().toString(36).substring(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+    localStorage.setItem('das567_device_unique_id', devId);
+  }
+  return devId;
+}
+
+// ==================== DATABASE & ALL 20 GAMES INITIAL STATE ====================
+const STORAGE_KEY = 'das567_app_db_v10';
+const UPI_ID = '7019532346@ybl';
+const MERCHANT_NAME = 'DAS567 Gaming';
+const DEFAULT_SOURCE_URL = 'https://okboss.world/';
+const CHART_DAYS_COUNT = 108;
+
+const GAME_RATES = {
+  'Single Digit': 9.5,
+  'Jodi Digit': 95,
+  'Single Panna': 150,
+  'Double Panna': 300,
+  'Triple Panna': 600,
+  'Half Sangam': 1000,
+  'Full Sangam': 10000
+};
+
+// All 20 Games configured with okboss.world market aliases & chart slugs
+const ALL_20_GAMES = [
+  { id: 'g1',  name: 'DAS MORNING',    isActive: true, isManualOnly: true,  syncKeywords: [], openBidTime: '09:00', openResultTime: '09:20', closeBidTime: '10:00', closeResultTime: '10:20', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g2',  name: 'RG MORNING',     isActive: true, isManualOnly: true,  syncKeywords: [], openBidTime: '09:30', openResultTime: '09:50', closeBidTime: '10:30', closeResultTime: '10:50', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g3',  name: 'SHIRDEVI',       isActive: true, isManualOnly: false, syncKeywords: ['SRIDEVI', 'SHIRDEVI'], openBidTime: '11:35', openResultTime: '11:45', closeBidTime: '12:35', closeResultTime: '12:45', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g4',  name: 'TIME BAZAR',     isActive: true, isManualOnly: false, syncKeywords: ['TIME BAZAR', 'TIME BAZAAR'], openBidTime: '13:00', openResultTime: '13:15', closeBidTime: '14:00', closeResultTime: '14:15', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g5',  name: 'MADURA DAY',     isActive: true, isManualOnly: false, syncKeywords: ['MADHURI DAY', 'MADHUR DAY', 'MADHURI', 'MADURA DAY'], openBidTime: '13:30', openResultTime: '13:45', closeBidTime: '14:30', closeResultTime: '14:45', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g6',  name: 'DAS DAY',        isActive: true, isManualOnly: true,  syncKeywords: [], openBidTime: '14:00', openResultTime: '14:20', closeBidTime: '15:00', closeResultTime: '15:20', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g7',  name: 'RG DAY',         isActive: true, isManualOnly: true,  syncKeywords: [], openBidTime: '14:30', openResultTime: '14:50', closeBidTime: '15:30', closeResultTime: '15:50', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g8',  name: 'MILAN DAY',      isActive: true, isManualOnly: false, syncKeywords: ['MILAN DAY'], openBidTime: '15:00', openResultTime: '15:15', closeBidTime: '17:00', closeResultTime: '17:15', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g9',  name: 'RAJADANI DAY',   isActive: true, isManualOnly: false, syncKeywords: ['RAJDHANI DAY', 'RAJADANI DAY'], openBidTime: '15:10', openResultTime: '15:25', closeBidTime: '17:10', closeResultTime: '17:25', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g10', name: 'SUPREME DAY',    isActive: true, isManualOnly: false, syncKeywords: ['SUPREME DAY'], openBidTime: '15:35', openResultTime: '15:50', closeBidTime: '17:35', closeResultTime: '17:50', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g11', name: 'KALYAN',         isActive: true, isManualOnly: false, syncKeywords: ['KALYAN'], openBidTime: '16:15', openResultTime: '16:30', closeBidTime: '18:15', closeResultTime: '18:30', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g12', name: 'SHIRDEVI NIGHT', isActive: true, isManualOnly: false, syncKeywords: ['SRIDEVI NIGHT', 'SHIRDEVI NIGHT'], openBidTime: '19:00', openResultTime: '19:15', closeBidTime: '20:00', closeResultTime: '20:15', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g13', name: 'DAS NIGHT',      isActive: true, isManualOnly: true,  syncKeywords: [], openBidTime: '19:30', openResultTime: '19:50', closeBidTime: '20:30', closeResultTime: '20:50', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g14', name: 'RG NIGHT',       isActive: true, isManualOnly: true,  syncKeywords: [], openBidTime: '20:00', openResultTime: '20:20', closeBidTime: '21:00', closeResultTime: '21:20', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g15', name: 'MADURA NIGHT',   isActive: true, isManualOnly: false, syncKeywords: ['MADHURI NIGHT', 'MADHUR NIGHT', 'MADURA NIGHT'], openBidTime: '20:30', openResultTime: '20:45', closeBidTime: '22:30', closeResultTime: '22:45', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g16', name: 'SUPREME NIGHT',  isActive: true, isManualOnly: false, syncKeywords: ['SUPREME NIGHT'], openBidTime: '20:40', openResultTime: '20:55', closeBidTime: '22:40', closeResultTime: '22:55', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g17', name: 'MILAN NIGHT',    isActive: true, isManualOnly: false, syncKeywords: ['MILAN NIGHT'], openBidTime: '21:00', openResultTime: '21:15', closeBidTime: '23:00', closeResultTime: '23:15', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g18', name: 'RAJADANI NIGHT', isActive: true, isManualOnly: false, syncKeywords: ['RAJDHANI NIGHT', 'RAJADANI NIGHT'], openBidTime: '21:15', openResultTime: '21:30', closeBidTime: '23:30', closeResultTime: '23:45', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g19', name: 'KALYAN NIGHT',   isActive: true, isManualOnly: false, syncKeywords: ['KALYAN NIGHT'], openBidTime: '21:25', openResultTime: '21:40', closeBidTime: '23:40', closeResultTime: '23:55', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' },
+  { id: 'g20', name: 'MAIN BAZAR',     isActive: true, isManualOnly: false, syncKeywords: ['MAIN BAZAR', 'MAIN BAZAAR'], openBidTime: '21:40', openResultTime: '21:55', closeBidTime: '23:55', closeResultTime: '00:10', openPanna: '***', openDigit: '*', closeDigit: '*', closePanna: '***' }
+];
+
+const VALID_PANNAS = [
+  '123','124','125','126','127','128','129','120','134','135','136','137','138','139','130',
+  '145','146','147','148','149','140','156','157','158','159','150','167','168','169','160',
+  '178','179','170','189','180','190','234','235','236','237','238','239','230','245','246',
+  '247','248','249','240','256','257','258','259','250','267','268','269','260','278','279',
+  '289','290','345','346','347','348','349','340','356','357','358','359','367','368','369',
+  '378','379','389','456','457','458','459','467','468','469','478','479','489','567','568',
+  '569','578','579','589','678','679','689','789','112','113','224','225','336','447','558','669','770'
+];
+
+function calculatePannaDigit(panna) {
+  if (!panna || panna.length !== 3 || isNaN(panna)) return '*';
+  const sum = panna.split('').reduce((a, b) => a + Number(b), 0);
+  return String(sum % 10);
+}
+
+// ==================== GAMING DAY KEY & 1:00 AM AUTO-RESET LOGIC ====================
+function getCurrentGamingDayKey() {
+  const now = new Date();
+  const adjusted = new Date(now.getTime() - 60 * 60 * 1000);
+  return adjusted.toISOString().split('T')[0];
+}
+
+function checkAndPerform1AMReset(dataObj, isLiveTick = false) {
+  const activeGamingKey = getCurrentGamingDayKey();
+  if (dataObj.lastGamingDayKey !== activeGamingKey) {
+    dataObj.games.forEach(g => {
+      if (g.openPanna !== '***' || g.closePanna !== '***') {
+        if (!dataObj.charts[g.id]) dataObj.charts[g.id] = [];
+        const prevDate = dataObj.lastGamingDayKey || activeGamingKey;
+        const jodiVal = `${g.openDigit !== '*' ? g.openDigit : '*'}${g.closeDigit !== '*' ? g.closeDigit : '*'}`;
+        const idx = dataObj.charts[g.id].findIndex(c => c.date === prevDate);
+        const rec = { date: prevDate, openPanna: g.openPanna, jodi: jodiVal, closePanna: g.closePanna };
+        if (idx >= 0) dataObj.charts[g.id][idx] = rec;
+        else dataObj.charts[g.id].unshift(rec);
+      }
+      g.openPanna = '***';
+      g.openDigit = '*';
+      g.closeDigit = '*';
+      g.closePanna = '***';
+    });
+
+    dataObj.lastGamingDayKey = activeGamingKey;
+    saveDB(dataObj);
+
+    if (isLiveTick && !document.getElementById('screen-main').classList.contains('hidden')) {
+      navigate('home');
+      showToast('1:00 AM Daily Reset: All game boards cleared to ***-**-*** for the new day!');
+    }
+  }
+}
+
+function generate100DayMonSatEntries(gIdx, existingRows = []) {
+  const existingMap = {};
+  existingRows.forEach(r => { existingMap[r.date] = r; });
+
+  const today = new Date();
+  const entries = [];
+  let cursor = new Date(today);
+  cursor.setDate(cursor.getDate() - 1);
+
+  let seedCounter = 1;
+  while (entries.length < CHART_DAYS_COUNT) {
+    if (cursor.getDay() !== 0) {
+      const dateStr = cursor.toISOString().split('T')[0];
+      if (existingMap[dateStr]) {
+        entries.push(existingMap[dateStr]);
+      } else {
+        const op = VALID_PANNAS[(seedCounter * 7 + gIdx * 13) % VALID_PANNAS.length];
+        const cp = VALID_PANNAS[(seedCounter * 11 + gIdx * 17 + 5) % VALID_PANNAS.length];
+        const od = calculatePannaDigit(op);
+        const cd = calculatePannaDigit(cp);
+        entries.push({
+          date: dateStr,
+          openPanna: op,
+          jodi: `${od}${cd}`,
+          closePanna: cp
+        });
+      }
+      seedCounter++;
+    }
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  const todayStr = getCurrentGamingDayKey();
+  if (existingMap[todayStr]) {
+    entries.unshift(existingMap[todayStr]);
+  }
+
+  return entries;
+}
+
+function buildInitialCharts(gamesList = ALL_20_GAMES, oldCharts = {}) {
+  const charts = {};
+  gamesList.forEach((game, gIdx) => {
+    charts[game.id] = generate100DayMonSatEntries(gIdx, oldCharts[game.id] || []);
+  });
+  return charts;
+}
+
+function loadDB() {
+  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('das567_app_db_v9');
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (!parsed.resultHistory) parsed.resultHistory = [];
+    if (!parsed.claimedDevices) parsed.claimedDevices = {};
+    if (!parsed.sourceUrl || parsed.sourceUrl === 'https://sattamatkajodi.com/') {
+      parsed.sourceUrl = DEFAULT_SOURCE_URL;
+    }
+    if (!parsed.charts) parsed.charts = {};
+
+    parsed.games.forEach((g, idx) => {
+      if (!parsed.charts[g.id] || parsed.charts[g.id].length < 100) {
+        parsed.charts[g.id] = generate100DayMonSatEntries(idx, parsed.charts[g.id] || []);
+      }
+    });
+
+    checkAndPerform1AMReset(parsed, false);
+    return parsed;
+  }
+
+  const initial = {
+    adminPin: '1234',
+    supportWhatsapp: '917019532346',
+    signupBonusAmount: 20,
+    sourceUrl: DEFAULT_SOURCE_URL,
+    autoSyncEnabled: true,
+    lastSyncTime: 'Never',
+    lastGamingDayKey: getCurrentGamingDayKey(),
+    claimedDevices: {},
+    games: ALL_20_GAMES,
+    charts: buildInitialCharts(ALL_20_GAMES, {}),
+    users: {},
+    deposits: [],
+    withdrawals: [],
+    bets: [],
+    resultHistory: []
+  };
+  saveDB(initial);
+  return initial;
+}
+
+function saveDB(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+let db = loadDB();
+let currentUserPhone = localStorage.getItem('das567_logged_phone') || null;
+let pendingPhone = '';
+let selectedGameId = null;
+let selectedGameType = 'Single Digit';
+let selectedSession = 'OPEN';
+let selectedChartGameId = 'g1';
+let adminChartGameId = 'g1';
+let adminInspectPhone = null;
+let depositFilterStatus = 'ALL';
+let withdrawFilterStatus = 'ALL';
+
+// ==================== LIVE CLOCK & 1:00 AM WATCHER ====================
+function getCurrentMinutes() {
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
+function timeStrToMinutes(tStr) {
+  if (!tStr) return 0;
+  const [h, m] = tStr.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function format12Hour(tStr) {
+  if (!tStr) return '--:--';
+  let [h, m] = tStr.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
+function getGameSessionStatus(game) {
+  if (game.isActive === false) {
+    return { canOpenBid: false, canCloseBid: false, canJodiSangam: false, label: 'CLOSED / HOLIDAY', color: 'red', isOff: true };
+  }
+  const nowMins = getCurrentMinutes();
+  const openBidMins = timeStrToMinutes(game.openBidTime);
+  const closeBidMins = timeStrToMinutes(game.closeBidTime);
+
+  if (nowMins <= openBidMins) {
+    return { canOpenBid: true, canCloseBid: true, canJodiSangam: true, label: 'OPEN & CLOSE RUNNING', color: 'emerald', isOff: false };
+  } else if (nowMins > openBidMins && nowMins <= closeBidMins) {
+    return { canOpenBid: false, canCloseBid: true, canJodiSangam: false, label: 'CLOSE BID RUNNING', color: 'amber', isOff: false };
+  } else {
+    return { canOpenBid: false, canCloseBid: false, canJodiSangam: false, label: 'CLOSED FOR TODAY', color: 'red', isOff: false };
+  }
+}
+
+setInterval(() => {
+  const clockEl = document.getElementById('live-clock');
+  if (clockEl) {
+    clockEl.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  checkAndPerform1AMReset(db, true);
+}, 1000);
+
+// ==================== UNIVERSAL LIVE WEBSITE SYNC (RESULTS + PANEL CHARTS) ====================
+async function fetchHtmlViaProxy(url) {
+  const fetchEndpoints = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    `https://corsproxy.io/?${encodeURIComponent(url)}`,
+    `https://r.jina.ai/${url}`
+  ];
+  for (const endpoint of fetchEndpoints) {
+    try {
+      const resp = await fetch(endpoint, { cache: 'no-store' });
+      if (resp.ok) {
+        const txt = await resp.text();
+        if (txt && txt.length > 200) return txt;
+      }
+    } catch (e) {}
+  }
+  return '';
+}
+
+function getHostLabel(url) {
+  try {
+    return new URL(url).hostname.replace('www.', '');
+  } catch (e) {
+    return url || 'okboss.world';
+  }
+}
+
+async function syncFromExternalWebsite(silent = false) {
+  if (!db.autoSyncEnabled && silent) return;
+  const targetUrl = (db.sourceUrl || DEFAULT_SOURCE_URL).trim();
+  const hostName = getHostLabel(targetUrl);
+
+  const rawHtml = await fetchHtmlViaProxy(targetUrl);
+  if (!rawHtml) {
+    if (!silent) showToast(`Could not reach ${hostName} right now. You can edit manually anytime.`);
+    return;
+  }
+
+  const cleanText = rawHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').toUpperCase();
+  let updatedCount = 0;
+
+  // 1. Sync Live Today's Results for all non-VIP markets
+  db.games.forEach(game => {
+    if (game.isManualOnly) return;
+
+    const keywords = (game.syncKeywords && game.syncKeywords.length) ? game.syncKeywords : [game.name.toUpperCase()];
+    for (const kw of keywords) {
+      const escapedKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Matches market name followed by 3-digit open panna - 1 or 2 digit jodi (- optional 3-digit close panna)
+      const regex = new RegExp(`${escapedKw}[^0-9]{0,60}(\\d{3})\\s*[-–]\\s*(\\d{1,2})(?:\\s*[-–]\\s*(\\d{3}))?`, 'i');
+      const match = cleanText.match(regex);
+
+      if (match) {
+        const fetchedOpenPanna = match[1];
+        const fetchedClosePanna = match[3] || null;
+
+        if (fetchedOpenPanna && game.openPanna !== fetchedOpenPanna) {
+          applyGameResultCore(game.id, 'OPEN', fetchedOpenPanna, `Auto-Sync (${hostName})`);
+          updatedCount++;
+        }
+        if (fetchedClosePanna && fetchedClosePanna !== '***' && game.closePanna !== fetchedClosePanna) {
+          applyGameResultCore(game.id, 'CLOSE', fetchedClosePanna, `Auto-Sync (${hostName})`);
+          updatedCount++;
+        }
+        break;
+      }
+    }
+  });
+
+  // 2. Also discover & sync historical Panel Chart links found on the target website (e.g. okboss.world/matka-panel-chart/...)
+  try {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(rawHtml, 'text/html');
+    const anchors = Array.from(doc.querySelectorAll('a[href]'));
+    const baseOrigin = new URL(targetUrl).origin;
+
+    for (const game of db.games) {
+      if (game.isManualOnly) continue;
+      const keywords = (game.syncKeywords && game.syncKeywords.length) ? game.syncKeywords : [game.name.toUpperCase()];
+
+      const chartLink = anchors.find(a => {
+        const href = (a.getAttribute('href') || '').toLowerCase();
+        const text = (a.textContent || '').toUpperCase();
+        const isChartHref = href.includes('panel') || href.includes('chart');
+        if (!isChartHref) return false;
+        return keywords.some(kw => href.includes(kw.toLowerCase().replace(/\s+/g, '-')) || text.includes(kw));
+      });
+
+      if (chartLink) {
+        let fullChartUrl = chartLink.getAttribute('href');
+        if (fullChartUrl.startsWith('/')) fullChartUrl = baseOrigin + fullChartUrl;
+        else if (!fullChartUrl.startsWith('http')) fullChartUrl = baseOrigin + '/' + fullChartUrl;
+
+        const chartHtml = await fetchHtmlViaProxy(fullChartUrl);
+        if (chartHtml) {
+          const chartText = chartHtml.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+          // Extract any 3-digit + 2-digit + 3-digit triplets from the remote chart page
+          const triplets = chartText.match(/\b(\d{3})\s+(\d{2})\s+(\d{3})\b/g);
+          if (triplets && triplets.length >= 6 && db.charts[game.id]) {
+            triplets.slice(0, Math.min(triplets.length, db.charts[game.id].length)).forEach((t, i) => {
+              const parts = t.trim().split(/\s+/);
+              if (parts.length === 3 && db.charts[game.id][i]) {
+                db.charts[game.id][i].openPanna = parts[0];
+                db.charts[game.id][i].jodi = parts[1];
+                db.charts[game.id][i].closePanna = parts[2];
+              }
+            });
+          }
+        }
+      }
+    }
+  } catch (e) {}
+
+  db.lastSyncTime = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  saveDB(db);
+
+  if (updatedCount > 0) {
+    updateHeaderPoints();
+    if (!document.getElementById('screen-main').classList.contains('hidden')) {
+      navigate('home');
+    }
+    showToast(`Synced ${updatedCount} result(s) & charts from ${hostName}!`);
+  } else if (!silent) {
+    showToast(`Connected to ${hostName} — all results & charts are synced!`);
+  }
+}
+
+setInterval(() => {
+  syncFromExternalWebsite(true);
+}, 60000);
+
+// ==================== CORE RESULT, CHART UPDATE & WINNER PAYOUT ENGINE ====================
+function updateChartForToday(game) {
+  if (!db.charts[game.id]) db.charts[game.id] = [];
+  const todayStr = getCurrentGamingDayKey();
+  const jodiVal = `${game.openDigit !== '*' ? game.openDigit : '*'}${game.closeDigit !== '*' ? game.closeDigit : '*'}`;
+
+  const existingIdx = db.charts[game.id].findIndex(c => c.date === todayStr);
+  const record = {
+    date: todayStr,
+    openPanna: game.openPanna || '***',
+    jodi: jodiVal,
+    closePanna: game.closePanna || '***'
+  };
+
+  if (existingIdx >= 0) {
+    db.charts[game.id][existingIdx] = record;
+  } else {
+    db.charts[game.id].unshift(record);
+  }
+}
+
+function applyGameResultCore(gameId, session, panna, sourceLabel = 'Admin Manual') {
+  const game = db.games.find(g => g.id === gameId);
+  if (!game || !/^\d{3}$/.test(panna)) return { winnersCount: 0, totalCredited: 0 };
+
+  const digit = calculatePannaDigit(panna);
+  const prevState = {
+    openPanna: game.openPanna,
+    openDigit: game.openDigit,
+    closePanna: game.closePanna,
+    closeDigit: game.closeDigit
+  };
+
+  if (session === 'OPEN') {
+    game.openPanna = panna;
+    game.openDigit = digit;
+  } else {
+    game.closePanna = panna;
+    game.closeDigit = digit;
+  }
+
+  updateChartForToday(game);
+
+  const resultId = 'RES' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 90 + 10);
+  const payouts = [];
+  let totalCredited = 0;
+
+  db.bets.forEach(bet => {
+    if (bet.gameId !== gameId || bet.status !== 'Pending') return;
+
+    let isWinner = false;
+    if (session === 'OPEN') {
+      if (bet.session === 'OPEN' && bet.type === 'Single Digit' && bet.number === digit) isWinner = true;
+      if (bet.session === 'OPEN' && ['Single Panna', 'Double Panna', 'Triple Panna'].includes(bet.type) && bet.number === panna) isWinner = true;
+    } else {
+      if (bet.session === 'CLOSE' && bet.type === 'Single Digit' && bet.number === digit) isWinner = true;
+      if (bet.session === 'CLOSE' && ['Single Panna', 'Double Panna', 'Triple Panna'].includes(bet.type) && bet.number === panna) isWinner = true;
+
+      const fullJodi = `${game.openDigit}${digit}`;
+      if (bet.type === 'Jodi Digit' && game.openDigit !== '*' && bet.number === fullJodi) isWinner = true;
+      if (bet.type === 'Half Sangam' && game.openDigit !== '*' && bet.number === `Open:${game.openDigit} - ClosePanna:${panna}`) isWinner = true;
+      if (bet.type === 'Full Sangam' && game.openPanna !== '***' && game.openDigit !== '*' && bet.number === `${game.openPanna} - ${fullJodi} - ${panna}`) isWinner = true;
+    }
+
+    if (isWinner) {
+      const rate = GAME_RATES[bet.type] || 0;
+      const winPts = bet.points * rate;
+      bet.status = 'Won';
+      bet.winAmount = winPts;
+      bet.resultId = resultId;
+
+      if (db.users[bet.phone]) {
+        db.users[bet.phone].points = Number(db.users[bet.phone].points) + winPts;
+      }
+      payouts.push({ betId: bet.id, phone: bet.phone, amount: winPts });
+      totalCredited += winPts;
+    } else {
+      const isSameSession = (session === 'OPEN' && bet.session === 'OPEN' && ['Single Digit', 'Single Panna', 'Double Panna', 'Triple Panna'].includes(bet.type)) ||
+                            (session === 'CLOSE' && (bet.session === 'CLOSE' || ['Jodi Digit', 'Half Sangam', 'Full Sangam'].includes(bet.type)));
+      if (isSameSession) {
+        bet.status = 'Lost';
+        bet.resultId = resultId;
+      }
+    }
+  });
+
+  db.resultHistory.unshift({
+    id: resultId,
+    gameId: game.id,
+    gameName: game.name,
+    session,
+    panna,
+    digit,
+    source: sourceLabel,
+    prevState,
+    payouts,
+    winnersCount: payouts.length,
+    totalCredited,
+    date: new Date().toLocaleString()
+  });
+
+  saveDB(db);
+  return { winnersCount: payouts.length, totalCredited };
+}
+
+// ==================== UTILITIES ====================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 3200);
+}
+
+function getUser() {
+  return currentUserPhone ? db.users[currentUserPhone] : null;
+}
+
+function updateHeaderPoints() {
+  const u = getUser();
+  if (u) {
+    document.getElementById('header-points').textContent = Number(u.points).toFixed(u.points % 1 === 0 ? 0 : 1);
+    document.getElementById('header-username').textContent = u.name;
+    document.getElementById('banner-phone').textContent = u.phone;
+  }
+}
+
+// ==================== TOP 3-DOT MENU & RATES MODAL ====================
+function toggleTopMenu(e) {
+  e.stopPropagation();
+  document.getElementById('top-dots-dropdown').classList.toggle('hidden');
+}
+document.addEventListener('click', () => {
+  const dd = document.getElementById('top-dots-dropdown');
+  if (dd) dd.classList.add('hidden');
+});
+
+function menuNavigate(page) {
+  document.getElementById('top-dots-dropdown').classList.add('hidden');
+  navigate(page);
+}
+
+function openGameRatesModal() {
+  document.getElementById('top-dots-dropdown').classList.add('hidden');
+  document.getElementById('game-rates-modal').classList.remove('hidden');
+  updateRateCalc();
+}
+function closeGameRatesModal() {
+  document.getElementById('game-rates-modal').classList.add('hidden');
+}
+
+function updateRateCalc() {
+  const mult = parseFloat(document.getElementById('calc-game-type').value);
+  const pts = parseFloat(document.getElementById('calc-points').value) || 0;
+  const total = mult * pts;
+  document.getElementById('calc-formula-text').textContent = `${mult} × ${pts} = ₹${total.toLocaleString('en-IN')}`;
+}
+
+function exitApp() {
+  document.getElementById('top-dots-dropdown').classList.add('hidden');
+  currentUserPhone = null;
+  localStorage.removeItem('das567_logged_phone');
+  document.getElementById('screen-main').classList.add('hidden');
+  document.getElementById('screen-login').classList.remove('hidden');
+  resetLoginScreen();
+  showToast('Logged out safely. Re-login with your number & PIN anytime.');
+}
+
+// ==================== SECRET 5-TAP ADMIN ACCESS ====================
+let tapCount = 0;
+let tapTimer = null;
+function handleSecretTap() {
+  tapCount++;
+  clearTimeout(tapTimer);
+  if (tapCount >= 5) {
+    tapCount = 0;
+    document.getElementById('admin-pin-input').value = '';
+    document.getElementById('admin-pin-modal').classList.remove('hidden');
+  } else {
+    tapTimer = setTimeout(() => { tapCount = 0; }, 2500);
+  }
+}
+
+function closeAdminModal() {
+  document.getElementById('admin-pin-modal').classList.add('hidden');
+}
+
+function verifyAdminPin() {
+  const entered = document.getElementById('admin-pin-input').value;
+  if (entered === db.adminPin) {
+    closeAdminModal();
+    document.getElementById('screen-login').classList.add('hidden');
+    document.getElementById('screen-main').classList.add('hidden');
+    document.getElementById('screen-admin').classList.remove('hidden');
+    switchAdminTab('results');
+    showToast('Welcome Admin!');
+  } else {
+    showToast('Invalid Admin PIN!');
+  }
+}
+
+function exitAdmin() {
+  document.getElementById('screen-admin').classList.add('hidden');
+  if (currentUserPhone && db.users[currentUserPhone]) {
+    document.getElementById('screen-main').classList.remove('hidden');
+    updateHeaderPoints();
+    navigate('home');
+  } else {
+    document.getElementById('screen-login').classList.remove('hidden');
+  }
+}
+
+// ==================== AUTH FLOW ====================
+function resetLoginScreen() {
+  document.getElementById('login-step-1').classList.remove('hidden');
+  document.getElementById('login-step-existing').classList.add('hidden');
+  document.getElementById('login-step-new').classList.add('hidden');
+  document.getElementById('existing-pin').value = '';
+  document.getElementById('new-user-name').value = '';
+  document.getElementById('new-user-pin').value = '';
+}
+
+function checkMobileNumber() {
+  const phone = document.getElementById('login-phone').value.trim();
+  if (!/^[6-9]\d{9}$/.test(phone)) {
+    return showToast('Enter a valid 10-digit Indian mobile number');
+  }
+  pendingPhone = phone;
+  document.getElementById('login-step-1').classList.add('hidden');
+
+  if (db.users[phone]) {
+    document.getElementById('existing-user-name').textContent = db.users[phone].name;
+    document.getElementById('existing-user-phone').textContent = phone;
+    document.getElementById('login-step-existing').classList.remove('hidden');
+    showToast('Account found! Enter your 4-digit PIN.');
+  } else {
+    const deviceId = getDeviceId();
+    const alreadyClaimedBy = db.claimedDevices[deviceId];
+    const banner = document.getElementById('bonus-status-banner');
+
+    if (!alreadyClaimedBy) {
+      banner.className = 'bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3 text-center';
+      banner.innerHTML = `<p class="text-xs font-bold text-emerald-400"><i class="fas fa-gift mr-1"></i> Congratulations! +${db.signupBonusAmount} FREE Points Eligible</p><p class="text-[10px] text-slate-300 mt-0.5">Will be auto-credited upon registration.</p>`;
+    } else {
+      banner.className = 'bg-amber-500/15 border border-amber-500/40 rounded-xl p-3 text-center';
+      banner.innerHTML = `<p class="text-xs font-bold text-amber-400"><i class="fas fa-exclamation-triangle mr-1"></i> Free Bonus Already Claimed on This Mobile</p><p class="text-[10px] text-slate-300 mt-0.5">Account will start with 0 Points (1 Bonus per device limit).</p>`;
+    }
+    document.getElementById('login-step-new').classList.remove('hidden');
+  }
+}
+
+function loginExistingUser() {
+  const pin = document.getElementById('existing-pin').value.trim();
+  const user = db.users[pendingPhone];
+  if (!user) return resetLoginScreen();
+
+  if (pin !== user.pin) {
+    return showToast('Incorrect 4-Digit PIN! Try again.');
+  }
+
+  currentUserPhone = pendingPhone;
+  localStorage.setItem('das567_logged_phone', currentUserPhone);
+  enterMainApp();
+  showToast(`Welcome back ${user.name}! Your ${user.points} points & history are restored.`);
+}
+
+function registerNewUser() {
+  const name = document.getElementById('new-user-name').value.trim();
+  const pin = document.getElementById('new-user-pin').value.trim();
+
+  if (!name) return showToast('Please enter your Full Name');
+  if (!/^\d{4}$/.test(pin)) return showToast('Please set a valid 4-digit numeric PIN');
+  if (db.users[pendingPhone]) return showToast('Account already exists for this number!');
+
+  const deviceId = getDeviceId();
+  let bonusAwarded = 0;
+
+  if (!db.claimedDevices[deviceId]) {
+    bonusAwarded = Number(db.signupBonusAmount) || 20;
+    db.claimedDevices[deviceId] = pendingPhone;
+  }
+
+  db.users[pendingPhone] = {
+    phone: pendingPhone,
+    name: name,
+    pin: pin,
+    deviceId: deviceId,
+    points: bonusAwarded,
+    bonusClaimed: bonusAwarded > 0,
+    joinedAt: new Date().toLocaleString(),
+    bank: { bankName: '', holderName: '', accountNo: '', ifsc: '' }
+  };
+
+  if (bonusAwarded > 0) {
+    db.deposits.unshift({
+      id: 'BONUS' + Date.now().toString().slice(-6),
+      phone: pendingPhone,
+      amount: bonusAwarded,
+      utr: 'SIGNUP-BONUS',
+      status: 'Accepted',
+      date: new Date().toLocaleString()
+    });
+  }
+
+  saveDB(db);
+  currentUserPhone = pendingPhone;
+  localStorage.setItem('das567_logged_phone', currentUserPhone);
+  enterMainApp();
+
+  if (bonusAwarded > 0) {
+    showToast(`Account created! ${bonusAwarded} Free Sign-up Points credited!`);
+  } else {
+    showToast('Account created! (Device bonus was already claimed earlier)');
+  }
+}
+
+function enterMainApp() {
+  document.getElementById('screen-login').classList.add('hidden');
+  document.getElementById('screen-main').classList.remove('hidden');
+  updateHeaderPoints();
+  navigate('home');
+  syncFromExternalWebsite(true);
+}
+
+// ==================== NAVIGATION ====================
+function navigate(page) {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('text-amber-400');
+    btn.classList.add('text-slate-400');
+    if (btn.dataset.tab === page) {
+      btn.classList.add('text-amber-400');
+      btn.classList.remove('text-slate-400');
+    }
+  });
+
+  const container = document.getElementById('main-content');
+  if (page === 'home') renderHome(container);
+  else if (page === 'charts') renderChartsPage(container);
+  else if (page === 'deposit-history') renderDepositHistoryPage(container);
+  else if (page === 'withdraw-history') renderWithdrawHistoryPage(container);
+  else if (page === 'terms') renderTermsPage(container);
+  else if (page === 'add-cash') renderAddCash(container);
+  else if (page === 'withdraw') renderWithdraw(container);
+  else if (page === 'my-bids') renderMyBids(container);
+  else if (page === 'play') renderGamePlay(container);
+}
+
+// ==================== DEPOSIT HISTORY PAGE ====================
+function renderDepositHistoryPage(container) {
+  db = loadDB();
+  const user = getUser();
+  const allMyDeps = db.deposits.filter(d => d.phone === user.phone);
+  const filters = ['ALL', 'Accepted', 'Pending', 'Rejected', 'Cancelled'];
+
+  const filteredDeps = depositFilterStatus === 'ALL'
+    ? allMyDeps
+    : allMyDeps.filter(d => d.status === depositFilterStatus);
+
+  container.innerHTML = `
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button onclick="navigate('home')" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300">
+          <i class="fas fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <h2 class="font-bold text-base text-white">Deposit History</h2>
+          <p class="text-[10px] text-slate-400">Accepted, Pending, Rejected & Cancelled records</p>
+        </div>
+      </div>
+      <button onclick="navigate('add-cash')" class="bg-emerald-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg">
+        + Add Cash
+      </button>
+    </div>
+
+    <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      ${filters.map(f => {
+        const count = f === 'ALL' ? allMyDeps.length : allMyDeps.filter(d => d.status === f).length;
+        return `
+          <button onclick="depositFilterStatus='${f}'; navigate('deposit-history')" class="px-3 py-1.5 rounded-lg text-[11px] whitespace-nowrap transition ${depositFilterStatus === f ? 'tab-active' : 'bg-slate-900 text-slate-300 border border-slate-800'}">
+            ${f} (${count})
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="space-y-2.5">
+      ${filteredDeps.length ? filteredDeps.map(d => {
+        let badgeStyle = 'bg-amber-500/20 text-amber-400 border-amber-500/30';
+        let iconClass = 'fa-clock text-amber-400';
+        if (d.status === 'Accepted') {
+          badgeStyle = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
+          iconClass = 'fa-check-circle text-emerald-400';
+        } else if (d.status === 'Rejected') {
+          badgeStyle = 'bg-red-500/20 text-red-400 border-red-500/30';
+          iconClass = 'fa-times-circle text-red-400';
+        } else if (d.status === 'Cancelled') {
+          badgeStyle = 'bg-slate-700/60 text-slate-300 border-slate-600';
+          iconClass = 'fa-ban text-slate-400';
+        }
+
+        return `
+          <div class="card-bg rounded-xl p-3.5 space-y-2">
+            <div class="flex justify-between items-start">
+              <div class="flex items-start gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center mt-0.5">
+                  <i class="fas ${iconClass}"></i>
+                </div>
+                <div>
+                  <div class="text-sm font-extrabold text-white">+${d.amount} Points</div>
+                  <div class="text-[11px] text-slate-300 font-mono">UTR / Ref: <strong>${d.utr}</strong></div>
+                  <div class="text-[10px] text-slate-400">${d.date}</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeStyle}">
+                ${d.status}
+              </span>
+            </div>
+            ${d.status === 'Pending' ? `
+              <div class="pt-1.5 border-t border-slate-800 flex justify-between items-center">
+                <span class="text-[10px] text-slate-400">Awaiting Admin verification</span>
+                <button onclick="userCancelDeposit('${d.id}')" class="text-[10px] bg-red-500/15 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-lg font-bold">
+                  Cancel Request
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('') : `<p class="text-xs text-slate-500 text-center py-8">No ${depositFilterStatus === 'ALL' ? '' : depositFilterStatus} deposit records found.</p>`}
+    </div>
+  `;
+}
+
+function userCancelDeposit(depId) {
+  const dep = db.deposits.find(d => d.id === depId);
+  if (!dep || dep.status !== 'Pending') return;
+  dep.status = 'Cancelled';
+  saveDB(db);
+  showToast('Deposit request cancelled.');
+  navigate('deposit-history');
+}
+
+// ==================== WITHDRAW HISTORY PAGE ====================
+function renderWithdrawHistoryPage(container) {
+  db = loadDB();
+  const user = getUser();
+  const allMyWds = db.withdrawals.filter(w => w.phone === user.phone);
+  const filters = ['ALL', 'Withdraw Submit', 'Withdraw Process', 'Withdraw Success', 'Withdraw Reject'];
+
+  const filteredWds = withdrawFilterStatus === 'ALL'
+    ? allMyWds
+    : allMyWds.filter(w => w.status === withdrawFilterStatus);
+
+  container.innerHTML = `
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button onclick="navigate('home')" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300">
+          <i class="fas fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <h2 class="font-bold text-base text-white">Withdraw History</h2>
+          <p class="text-[10px] text-slate-400">Live 4-stage payout tracker</p>
+        </div>
+      </div>
+      <button onclick="navigate('withdraw')" class="gold-gradient text-slate-950 text-[11px] font-bold px-3 py-1.5 rounded-lg">
+        + Withdraw
+      </button>
+    </div>
+
+    <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+      ${filters.map(f => {
+        const count = f === 'ALL' ? allMyWds.length : allMyWds.filter(w => w.status === f).length;
+        const shortLabel = f.replace('Withdraw ', '');
+        return `
+          <button onclick="withdrawFilterStatus='${f}'; navigate('withdraw-history')" class="px-3 py-1.5 rounded-lg text-[11px] whitespace-nowrap transition ${withdrawFilterStatus === f ? 'tab-active' : 'bg-slate-900 text-slate-300 border border-slate-800'}">
+            ${shortLabel} (${count})
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="space-y-3">
+      ${filteredWds.length ? filteredWds.map(w => {
+        let st = w.status;
+        if (st === 'Withdraw Pending' || st === 'Withdraw Processing') st = 'Withdraw Process';
+        if (st === 'Rejected') st = 'Withdraw Reject';
+
+        const isRejected = st === 'Withdraw Reject';
+        const stepIndex = st === 'Withdraw Submit' ? 0 : st === 'Withdraw Process' ? 1 : st === 'Withdraw Success' ? 2 : 3;
+
+        const badgeClass = isRejected
+          ? 'bg-red-500/20 text-red-400 border-red-500/40'
+          : st === 'Withdraw Success'
+          ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+          : 'bg-amber-500/20 text-amber-400 border-amber-500/40';
+
+        return `
+          <div class="card-bg rounded-2xl p-4 space-y-3 border ${isRejected ? 'border-red-500/30' : 'border-slate-800'}">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="text-base font-extrabold text-white">₹${w.amount}</span>
+                <span class="text-[10px] text-slate-400 block">${w.date}</span>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border ${badgeClass}">
+                ${st}
+              </span>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="grid grid-cols-4 gap-1.5 items-center text-center">
+                <div class="flex flex-col items-center">
+                  <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold mb-1 ${!isRejected && stepIndex >= 0 ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'}">
+                    <i class="fas fa-check"></i>
+                  </div>
+                  <span class="text-[8.5px] leading-tight font-bold ${!isRejected && stepIndex >= 0 ? 'text-emerald-400' : 'text-slate-500'}">Withdraw<br>Submit</span>
+                </div>
+
+                <div class="flex flex-col items-center">
+                  <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold mb-1 ${!isRejected && stepIndex >= 1 ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                    ${!isRejected && stepIndex === 1 ? '<i class="fas fa-spinner fa-spin"></i>' : '2'}
+                  </div>
+                  <span class="text-[8.5px] leading-tight font-bold ${!isRejected && stepIndex >= 1 ? 'text-amber-400' : 'text-slate-500'}">Withdraw<br>Process</span>
+                </div>
+
+                <div class="flex flex-col items-center">
+                  <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold mb-1 ${!isRejected && stepIndex === 2 ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                    ${!isRejected && stepIndex === 2 ? '<i class="fas fa-check-double"></i>' : '3'}
+                  </div>
+                  <span class="text-[8.5px] leading-tight font-bold ${!isRejected && stepIndex === 2 ? 'text-emerald-400' : 'text-slate-500'}">Withdraw<br>Success</span>
+                </div>
+
+                <div class="flex flex-col items-center">
+                  <div class="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold mb-1 ${isRejected ? 'bg-red-500 text-white' : 'bg-slate-800 text-slate-500'}">
+                    ${isRejected ? '<i class="fas fa-times"></i>' : '4'}
+                  </div>
+                  <span class="text-[8.5px] leading-tight font-bold ${isRejected ? 'text-red-400' : 'text-slate-500'}">Withdraw<br>Reject</span>
+                </div>
+              </div>
+
+              <div class="mt-2 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full transition-all duration-300 ${
+                  isRejected ? 'w-full bg-red-500' : stepIndex === 0 ? 'w-1/4 bg-emerald-400' : stepIndex === 1 ? 'w-2/4 bg-amber-400' : 'w-3/4 bg-emerald-500'
+                }"></div>
+              </div>
+            </div>
+
+            ${isRejected ? `
+              <div class="bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 text-[11px] text-red-300 flex items-center gap-2">
+                <i class="fas fa-undo-alt text-emerald-400"></i>
+                <span>Rejected by Admin — <strong>${w.amount} Points</strong> returned to your wallet!</span>
+              </div>
+            ` : ''}
+
+            <div class="text-[10px] text-slate-400 border-t border-slate-800 pt-2 flex justify-between">
+              <span>Bank: <strong class="text-slate-200">${w.bank.bankName}</strong></span>
+              <span>A/C: <strong class="text-slate-200 font-mono">••••${w.bank.accountNo.slice(-4)}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('') : `<p class="text-xs text-slate-500 text-center py-8">No withdraw history records found.</p>`}
+    </div>
+  `;
+}
+
+// ==================== TERMS & CONDITIONS PAGE ====================
+function renderTermsPage(container) {
+  container.innerHTML = `
+    <div class="bg-white text-slate-900 rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center gap-3 border-b border-slate-200 pb-3">
+        <button onclick="navigate('home')" class="w-9 h-9 rounded-xl bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow active:scale-95 transition">
+          <i class="fas fa-arrow-left text-sm"></i>
+        </button>
+        <h2 class="text-lg font-extrabold text-red-500 tracking-wide">Terms &amp; Conditions</h2>
+      </div>
+
+      <h3 class="text-xl font-extrabold text-slate-950">Terms &amp; Conditions</h3>
+
+      <ul class="space-y-3.5 text-xs leading-relaxed text-slate-700 font-medium">
+        <li>
+          • Welcome to <strong>DAS567</strong>. By registering an account, depositing points, or participating in any market game on the DAS567 mobile application, you agree to abide by all rules and guidelines outlined below.
+        </li>
+
+        <li>
+          • <strong>Eligibility &amp; Account Security:</strong> Users must be <strong>18 years or older</strong> to access and play on DAS567. Each player must register with their own valid 10-digit mobile number and keep their 4-digit Security PIN confidential.
+        </li>
+
+        <li>
+          • <strong>Sign-Up Bonus &amp; Anti-Abuse Policy:</strong> The 20 Points Sign-up Bonus is strictly limited to <strong>one (1) account per mobile device</strong>. Creating multiple accounts or attempting to exploit bonus credits will result in immediate account suspension.
+        </li>
+
+        <li>
+          • <strong>Deposits &amp; 12-Digit UTR Verification:</strong> All cash additions must be paid to the official UPI ID (<code>${UPI_ID}</code>). Players must submit a valid 12-digit UTR/Reference number. Fake, duplicate, or edited UTR submissions will be marked as <span class="text-red-600 font-bold">Rejected</span> and may lead to permanent termination.
+        </li>
+
+        <li>
+          • <strong>Withdrawals &amp; Bank Details:</strong> Minimum withdrawal is <strong>500 Points</strong> and maximum is <strong>1,00,000 Points</strong> per request. Ensure your Bank Name, Account Number, and IFSC Code are accurate. If a withdrawal is rejected by Admin, the requested points are automatically credited back to your DAS567 wallet.
+        </li>
+
+        <li>
+          • <strong>Market Timings &amp; 1:00 AM Daily Reset:</strong> Bids are accepted strictly before each market's Open Bid Time and Close Bid Time. Displayed market results remain visible on the home screen until <strong>1:00 AM daily</strong>, after which boards reset to <code>***-**-***</code> and results are archived in the 100+ Day Panel Chart.
+        </li>
+
+        <li>
+          • <strong>Intellectual Property &amp; App Rights:</strong> The DAS567 name, logo, chart data, and software design are the exclusive property of DAS567 Administration. Unauthorized copying, reverse engineering, or misuse of the application is strictly prohibited.
+        </li>
+
+        <li>
+          • <strong>Termination &amp; Discretion:</strong> DAS567 Administration reserves the right to modify game timings, rates, or suspend/terminate any user account found engaging in fraudulent activity or violating these Terms &amp; Conditions.
+        </li>
+      </ul>
+    </div>
+  `;
+}
+
+// ==================== CLASSIC WEEKLY MATKA PANEL CHART (100+ DAYS) ====================
+const RED_JODIS = ['00','11','22','33','44','55','66','77','88','99','05','50','16','61','27','72','38','83','49','94'];
+
+function formatShortDate(dateStr) {
+  if (!dateStr) return '';
+  const [y, m, d] = dateStr.split('-');
+  return `${Number(d)}/${Number(m)}/${y.slice(-2)}`;
+}
+
+function groupRowsIntoWeeklyGrid(rows) {
+  const rowMap = {};
+  rows.forEach(r => { rowMap[r.date] = r; });
+
+  const sortedDates = Object.keys(rowMap).sort();
+  if (!sortedDates.length) return [];
+
+  const weeksMap = {};
+  sortedDates.forEach(dateStr => {
+    const dt = new Date(dateStr + 'T00:00:00');
+    const day = dt.getDay();
+    if (day === 0) return;
+
+    const diffToMon = day - 1;
+    const monDate = new Date(dt);
+    monDate.setDate(dt.getDate() - diffToMon);
+    const satDate = new Date(monDate);
+    satDate.setDate(monDate.getDate() + 5);
+
+    const monKey = monDate.toISOString().split('T')[0];
+    const satKey = satDate.toISOString().split('T')[0];
+
+    if (!weeksMap[monKey]) {
+      weeksMap[monKey] = {
+        weekStart: monKey,
+        weekEnd: satKey,
+        days: [null, null, null, null, null, null]
+      };
+    }
+    weeksMap[monKey].days[day - 1] = rowMap[dateStr];
+  });
+
+  return Object.values(weeksMap).sort((a, b) => b.weekStart.localeCompare(a.weekStart));
+}
+
+function renderChartsPage(container) {
+  db = loadDB();
+  const game = db.games.find(g => g.id === selectedChartGameId) || db.games[0];
+  const rows = db.charts[game.id] || [];
+  const weeklyRows = groupRowsIntoWeeklyGrid(rows);
+  const hostLabel = getHostLabel(db.sourceUrl || DEFAULT_SOURCE_URL);
+
+  container.innerHTML = `
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button onclick="navigate('home')" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300">
+          <i class="fas fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <h2 class="font-bold text-base text-white">${game.name} Panel Chart</h2>
+          <p class="text-[10px] text-slate-400">Source: <strong class="text-sky-400">${hostLabel}</strong> • 100+ Days</p>
+        </div>
+      </div>
+      <span class="text-[10px] bg-amber-500/20 text-amber-400 border border-amber-500/40 px-2.5 py-1 rounded-lg font-bold">
+        ${rows.length} Days
+      </span>
+    </div>
+
+    <div>
+      <select onchange="selectChartGame(this.value)" class="input-box w-full px-3 py-2 rounded-xl text-xs font-bold text-amber-400 mb-2">
+        ${db.games.map(g => `<option value="${g.id}" ${g.id === game.id ? 'selected' : ''}>${g.name} (${(db.charts[g.id]||[]).length} Days Chart)</option>`).join('')}
+      </select>
+      <div class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        ${db.games.map(g => `
+          <button onclick="selectChartGame('${g.id}')" class="px-2.5 py-1.5 rounded-lg text-[10px] whitespace-nowrap transition ${g.id === game.id ? 'tab-active' : 'bg-slate-900 text-slate-300 border border-slate-800'}">
+            ${g.name}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="rounded-xl overflow-hidden border-2 border-purple-700 shadow-2xl">
+      <div class="bg-purple-900 text-white text-center py-2 px-2 font-extrabold text-xs tracking-wider uppercase">
+        ${game.name} PANEL CHART (${game.isManualOnly ? 'DAS567 VIP' : hostLabel})
+      </div>
+      <div class="max-h-[62vh] overflow-y-auto overflow-x-auto bg-[#fffdf5]">
+        <table class="matka-chart-table">
+          <thead class="sticky top-0 z-10">
+            <tr>
+              <th class="w-[56px]">Date</th>
+              <th>Mon</th>
+              <th>Tue</th>
+              <th>Wed</th>
+              <th>Thu</th>
+              <th>Fri</th>
+              <th>Sat</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${weeklyRows.map(week => `
+              <tr>
+                <td class="bg-amber-50/80 text-[8.5px] font-bold leading-tight text-slate-800 whitespace-nowrap px-1">
+                  ${formatShortDate(week.weekStart)}<br><span class="text-slate-500 font-normal">to</span><br>${formatShortDate(week.weekEnd)}
+                </td>
+                ${week.days.map(cell => {
+                  if (!cell) {
+                    return `
+                      <td class="px-0.5 py-1">
+                        <div class="flex items-center justify-center gap-0.5 text-red-600 font-extrabold">
+                          <span class="text-[7px] leading-[8px]">*<br>*<br>*</span>
+                          <span class="text-[13px] leading-none">**</span>
+                          <span class="text-[7px] leading-[8px]">*<br>*<br>*</span>
+                        </div>
+                      </td>
+                    `;
+                  }
+                  const isRed = RED_JODIS.includes(cell.jodi) || cell.jodi.includes('*');
+                  const op = (cell.openPanna || '***').split('');
+                  const cp = (cell.closePanna || '***').split('');
+                  const textColor = isRed ? 'text-red-600' : 'text-slate-900';
+                  return `
+                    <td class="px-0.5 py-1">
+                      <div class="flex items-center justify-center gap-[2px] ${textColor}">
+                        <span class="text-[7.5px] leading-[8.5px] font-bold font-mono">${op[0]}<br>${op[1]}<br>${op[2]}</span>
+                        <span class="text-[14px] font-extrabold tracking-tighter leading-none">${cell.jodi}</span>
+                        <span class="text-[7.5px] leading-[8.5px] font-bold font-mono">${cp[0]}<br>${cp[1]}<br>${cp[2]}</span>
+                      </div>
+                    </td>
+                  `;
+                }).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function selectChartGame(gameId) {
+  selectedChartGameId = gameId;
+  navigate('charts');
+}
+
+function viewGameChartDirectly(gameId) {
+  selectedChartGameId = gameId;
+  navigate('charts');
+}
+
+// ==================== HOME (ALL 20 GAMES LIST) ====================
+function renderHome(container) {
+  db = loadDB();
+  let html = `
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">All Markets (${db.games.length})</h2>
+      <button onclick="navigate('charts')" class="text-[11px] text-sky-400 font-bold flex items-center gap-1 bg-sky-500/10 border border-sky-500/30 px-2.5 py-1 rounded-lg">
+        <i class="fas fa-table"></i> 100D Charts
+      </button>
+    </div>
+    <div class="space-y-3">
+  `;
+
+  db.games.forEach(g => {
+    const status = getGameSessionStatus(g);
+    const badgeClass = status.color === 'emerald'
+      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+      : status.color === 'amber'
+      ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+      : 'bg-red-500/15 text-red-400 border-red-500/30';
+
+    const playBtnHtml = status.isOff
+      ? `<button disabled class="bg-slate-800 text-slate-500 font-bold text-xs px-3.5 py-2.5 rounded-xl border border-slate-700 cursor-not-allowed flex items-center gap-1.5 shrink-0">
+           <i class="fas fa-ban text-[10px]"></i>
+           <span>Closed</span>
+         </button>`
+      : `<button onclick="openGame('${g.id}')" class="gold-gradient text-slate-950 font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-md hover:opacity-90 active:scale-95 transition flex items-center gap-1.5 shrink-0">
+           <i class="fas fa-play text-[10px]"></i>
+           <span>Play Now</span>
+         </button>`;
+
+    html += `
+      <div class="card-bg rounded-2xl p-4 relative overflow-hidden ${status.isOff ? 'opacity-75' : ''}">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="inline-block text-[9px] font-bold px-2 py-0.5 rounded border ${badgeClass}">${status.label}</span>
+              ${g.isManualOnly ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">VIP</span>' : ''}
+            </div>
+            <h3 class="text-base font-bold text-white">${g.name}</h3>
+            <div class="text-amber-400 font-extrabold text-base tracking-widest mt-0.5">
+              ${g.openPanna || '***'}-${g.openDigit || '*'}${g.closeDigit || '*'}-${g.closePanna || '***'}
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-1.5 shrink-0">
+            ${playBtnHtml}
+            <button onclick="viewGameChartDirectly('${g.id}')" class="text-[10px] text-sky-400 hover:underline font-semibold flex items-center gap-1">
+              <i class="fas fa-chart-bar"></i> Chart
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 grid grid-cols-2 gap-2 text-[10px]">
+          <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800">
+            <div class="text-slate-400">Open Bid: <strong class="text-emerald-400">${format12Hour(g.openBidTime)}</strong></div>
+            <div class="text-slate-400 mt-0.5">Open Result: <strong class="text-slate-200">${format12Hour(g.openResultTime)}</strong></div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800">
+            <div class="text-slate-400">Close Bid: <strong class="text-amber-400">${format12Hour(g.closeBidTime)}</strong></div>
+            <div class="text-slate-400 mt-0.5">Close Result: <strong class="text-slate-200">${format12Hour(g.closeResultTime)}</strong></div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+function openGame(gameId) {
+  const game = db.games.find(x => x.id === gameId);
+  if (game && game.isActive === false) {
+    return showToast(`${game.name} is currently closed by Admin.`);
+  }
+  selectedGameId = gameId;
+  selectedGameType = 'Single Digit';
+  const status = getGameSessionStatus(game);
+  selectedSession = status.canOpenBid ? 'OPEN' : 'CLOSE';
+  navigate('play');
+}
+
+// ==================== GAME PLAY & STRICT PANNA + TIMING RULES ====================
+const GAME_TYPES = [
+  'Single Digit',
+  'Jodi Digit',
+  'Single Panna',
+  'Double Panna',
+  'Triple Panna',
+  'Half Sangam',
+  'Full Sangam'
+];
+
+const SESSION_BASED_TYPES = ['Single Digit', 'Single Panna', 'Double Panna', 'Triple Panna'];
+const OPEN_ONLY_TYPES = ['Jodi Digit', 'Half Sangam', 'Full Sangam'];
+
+function renderGamePlay(container) {
+  const game = db.games.find(g => g.id === selectedGameId) || db.games[0];
+  const status = getGameSessionStatus(game);
+
+  let pillsHtml = GAME_TYPES.map(t => {
+    const active = t === selectedGameType ? 'tab-active' : 'bg-slate-900 text-slate-300 border border-slate-800';
+    const isLocked = status.isOff || (OPEN_ONLY_TYPES.includes(t) && !status.canJodiSangam);
+    return `<button onclick="selectGameType('${t}')" class="px-3 py-2 rounded-xl text-xs whitespace-nowrap transition flex items-center gap-1 ${active}">
+      <span>${t}</span>
+      ${isLocked ? '<i class="fas fa-lock text-[9px] text-red-400"></i>' : ''}
+    </button>`;
+  }).join('');
+
+  let sessionToggleHtml = '';
+  let isCurrentBetLocked = false;
+  let lockMessage = '';
+
+  if (status.isOff) {
+    isCurrentBetLocked = true;
+    lockMessage = `${game.name} is currently turned OFF by Admin (Holiday / Closed).`;
+  } else if (SESSION_BASED_TYPES.includes(selectedGameType)) {
+    if (!status.canOpenBid && !status.canCloseBid) {
+      isCurrentBetLocked = true;
+      lockMessage = `Both Open (${format12Hour(game.openBidTime)}) & Close (${format12Hour(game.closeBidTime)}) bids are closed for today. Opens tomorrow!`;
+    } else {
+      if (!status.canOpenBid && selectedSession === 'OPEN') selectedSession = 'CLOSE';
+      sessionToggleHtml = `
+        <div class="bg-slate-900 p-2 rounded-xl border border-slate-800">
+          <div class="text-[10px] text-slate-400 mb-1.5 font-medium">Choose Session:</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" ${!status.canOpenBid ? 'disabled' : ''} onclick="setSession('OPEN')"
+              class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                !status.canOpenBid
+                  ? 'bg-slate-800/60 text-slate-600 cursor-not-allowed border border-slate-800'
+                  : selectedSession === 'OPEN'
+                  ? 'bg-emerald-500 text-slate-950 shadow'
+                  : 'bg-slate-800 text-slate-300'
+              }">
+              <i class="fas ${status.canOpenBid ? 'fa-lock-open' : 'fa-lock'} text-[10px]"></i>
+              <span>OPEN (${format12Hour(game.openBidTime)})</span>
+            </button>
+
+            <button type="button" ${!status.canCloseBid ? 'disabled' : ''} onclick="setSession('CLOSE')"
+              class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                !status.canCloseBid
+                  ? 'bg-slate-800/60 text-slate-600 cursor-not-allowed border border-slate-800'
+                  : selectedSession === 'CLOSE'
+                  ? 'bg-amber-500 text-slate-950 shadow'
+                  : 'bg-slate-800 text-slate-300'
+              }">
+              <i class="fas ${status.canCloseBid ? 'fa-lock-open' : 'fa-lock'} text-[10px]"></i>
+              <span>CLOSE (${format12Hour(game.closeBidTime)})</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+  } else {
+    selectedSession = 'OPEN';
+    if (!status.canJodiSangam) {
+      isCurrentBetLocked = true;
+      lockMessage = `${selectedGameType} closes after Open Bid Time (${format12Hour(game.openBidTime)}). It will reopen tomorrow!`;
+    } else {
+      sessionToggleHtml = `
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3 py-2 text-[11px] text-emerald-300 flex items-center justify-between">
+          <span><i class="fas fa-clock mr-1"></i> Open Session Valid Till:</span>
+          <strong>${format12Hour(game.openBidTime)}</strong>
+        </div>
+      `;
+    }
+  }
+
+  let inputFormHtml = '';
+  const rateMult = GAME_RATES[selectedGameType];
+
+  if (isCurrentBetLocked) {
+    inputFormHtml = `
+      <div class="bg-red-500/10 border border-red-500/30 rounded-2xl p-6 text-center space-y-2">
+        <div class="w-12 h-12 rounded-full bg-red-500/20 text-red-400 mx-auto flex items-center justify-center text-xl">
+          <i class="fas fa-lock"></i>
+        </div>
+        <h4 class="text-sm font-bold text-red-300">Market Closed</h4>
+        <p class="text-xs text-slate-300 leading-relaxed">${lockMessage}</p>
+      </div>
+    `;
+  } else {
+    if (selectedGameType === 'Single Digit') {
+      inputFormHtml = `
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Single Digit (0 - 9)</label>
+            <input type="text" id="bet-num-1" maxlength="1" inputmode="numeric" placeholder="0 to 9" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Points (5 - 5000)</label>
+            <input type="number" id="bet-points" min="5" max="5000" placeholder="Min 5" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold text-amber-400" />
+          </div>
+        </div>`;
+    } else if (selectedGameType === 'Jodi Digit') {
+      inputFormHtml = `
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Jodi Digit (00 - 99)</label>
+            <input type="text" id="bet-num-1" maxlength="2" inputmode="numeric" placeholder="00 to 99" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Points (5 - 5000)</label>
+            <input type="number" id="bet-points" min="5" max="5000" placeholder="Min 5" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold text-amber-400" />
+          </div>
+        </div>`;
+    } else if (selectedGameType === 'Single Panna') {
+      inputFormHtml = `
+        <div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5">
+          Rule: 3 unique digits in ascending order (1 is smallest, 0 is largest at end). Example: <strong>123, 259, 480</strong>.
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Single Panna</label>
+            <input type="text" id="bet-num-1" maxlength="3" inputmode="numeric" placeholder="e.g. 123" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Points (5 - 5000)</label>
+            <input type="number" id="bet-points" min="5" max="5000" placeholder="Min 5" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold text-amber-400" />
+          </div>
+        </div>`;
+    } else if (selectedGameType === 'Double Panna') {
+      inputFormHtml = `
+        <div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5">
+          Rule: Exactly 2 identical digits in ascending order (0 at end). Example: <strong>112, 223, 550, 799</strong>.
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Double Panna</label>
+            <input type="text" id="bet-num-1" maxlength="3" inputmode="numeric" placeholder="e.g. 223" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Points (5 - 5000)</label>
+            <input type="number" id="bet-points" min="5" max="5000" placeholder="Min 5" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold text-amber-400" />
+          </div>
+        </div>`;
+    } else if (selectedGameType === 'Triple Panna') {
+      inputFormHtml = `
+        <div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5">
+          Rule: All 3 digits identical. Valid: <strong>000, 111, 222, 333, 444, 555, 666, 777, 888, 999</strong>.
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Triple Panna</label>
+            <input type="text" id="bet-num-1" maxlength="3" inputmode="numeric" placeholder="e.g. 111" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Points (5 - 5000)</label>
+            <input type="number" id="bet-points" min="5" max="5000" placeholder="Min 5" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold text-amber-400" />
+          </div>
+        </div>`;
+    } else if (selectedGameType === 'Half Sangam') {
+      inputFormHtml = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Open Digit (0-9)</label>
+            <input type="text" id="bet-num-1" maxlength="1" inputmode="numeric" placeholder="0-9" class="input-box w-full px-3 py-2.5 rounded-xl text-center font-bold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Close Panna (3 Digits)</label>
+            <input type="text" id="bet-num-2" maxlength="3" inputmode="numeric" placeholder="e.g. 123" class="input-box w-full px-3 py-2.5 rounded-xl text-center font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Points (Minimum 5)</label>
+          <input type="number" id="bet-points" min="5" max="5000" placeholder="Min 5" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold text-amber-400" />
+        </div>`;
+    } else if (selectedGameType === 'Full Sangam') {
+      inputFormHtml = `
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Open Panna</label>
+            <input type="text" id="bet-num-1" maxlength="3" inputmode="numeric" placeholder="123" class="input-box w-full px-2 py-2.5 rounded-xl text-center text-sm font-bold" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Jodi Digit</label>
+            <input type="text" id="bet-num-2" maxlength="2" inputmode="numeric" placeholder="45" class="input-box w-full px-2 py-2.5 rounded-xl text-center text-sm font-bold" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Close Panna</label>
+            <input type="text" id="bet-num-3" maxlength="3" inputmode="numeric" placeholder="678" class="input-box w-full px-2 py-2.5 rounded-xl text-center text-sm font-bold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Points (Minimum 5)</label>
+          <input type="number" id="bet-points" min="5" max="5000" placeholder="Min 5" class="input-box w-full px-3 py-3 rounded-xl text-center text-lg font-bold text-amber-400" />
+        </div>`;
+    }
+
+    inputFormHtml += `
+      <div class="text-[11px] text-slate-400 flex justify-between items-center bg-slate-900/60 px-3 py-2 rounded-lg">
+        <span>Winning Rate: <strong class="text-emerald-400">${rateMult}x</strong></span>
+        <span>e.g. 5 Pts = <strong class="text-amber-400">₹${(rateMult * 5).toLocaleString('en-IN')}</strong></span>
+      </div>
+      <button onclick="submitBet('${game.id}')" class="w-full gold-gradient text-slate-950 font-bold py-3.5 rounded-xl shadow-lg hover:opacity-95 transition">
+        Submit Bid
+      </button>
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button onclick="navigate('home')" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300">
+          <i class="fas fa-arrow-left text-xs"></i>
+        </button>
+        <div>
+          <h2 class="font-bold text-base text-white">${game.name}</h2>
+          <p class="text-[10px] text-slate-400">Open: ${format12Hour(game.openBidTime)} | Close: ${format12Hour(game.closeBidTime)}</p>
+        </div>
+      </div>
+      <div class="flex gap-1.5">
+        <button onclick="viewGameChartDirectly('${game.id}')" class="text-[11px] bg-sky-500/15 text-sky-400 border border-sky-500/30 px-2.5 py-1 rounded-lg font-semibold">
+          Chart
+        </button>
+        <button onclick="openGameRatesModal()" class="text-[11px] bg-amber-500/15 text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-lg font-semibold">
+          Rates
+        </button>
+      </div>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+      ${pillsHtml}
+    </div>
+
+    <div class="card-bg rounded-2xl p-4 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <span class="text-xs font-bold text-amber-400 uppercase">${selectedGameType}</span>
+        <span class="text-[11px] text-slate-400">Balance: <strong class="text-white">${getUser().points}</strong></span>
+      </div>
+      ${sessionToggleHtml}
+      ${inputFormHtml}
+    </div>
+  `;
+}
+
+function selectGameType(type) {
+  selectedGameType = type;
+  navigate('play');
+}
+
+function setSession(sess) {
+  selectedSession = sess;
+  navigate('play');
+}
+
+function pannaVal(ch) { return ch === '0' ? 10 : parseInt(ch, 10); }
+
+function validateSinglePanna(str) {
+  if (!/^\d{3}$/.test(str)) return false;
+  const d1 = pannaVal(str[0]), d2 = pannaVal(str[1]), d3 = pannaVal(str[2]);
+  return d1 < d2 && d2 < d3;
+}
+
+function validateDoublePanna(str) {
+  if (!/^\d{3}$/.test(str)) return false;
+  const d1 = pannaVal(str[0]), d2 = pannaVal(str[1]), d3 = pannaVal(str[2]);
+  return (d1 === d2 && d2 < d3) || (d1 < d2 && d2 === d3);
+}
+
+function validateTriplePanna(str) {
+  return /^(000|111|222|333|444|555|666|777|888|999)$/.test(str);
+}
+
+function validateAnyPanna(str) {
+  return validateSinglePanna(str) || validateDoublePanna(str) || validateTriplePanna(str);
+}
+
+function submitBet(gameId) {
+  const game = db.games.find(g => g.id === gameId);
+  const status = getGameSessionStatus(game);
+  const user = getUser();
+  const points = parseInt(document.getElementById('bet-points').value, 10);
+
+  if (status.isOff) return showToast('This game is turned OFF by Admin!');
+  if (SESSION_BASED_TYPES.includes(selectedGameType)) {
+    if (selectedSession === 'OPEN' && !status.canOpenBid) return showToast('Open Bid Time is closed!');
+    if (selectedSession === 'CLOSE' && !status.canCloseBid) return showToast('Close Bid Time is closed!');
+  } else {
+    if (!status.canJodiSangam) return showToast(`${selectedGameType} is closed after Open Bid Time!`);
+  }
+
+  if (isNaN(points) || points < 5 || points > 5000) {
+    return showToast('Points must be between 5 and 5000');
+  }
+  if (user.points < points) {
+    return showToast('Insufficient Points! Please Add Cash.');
+  }
+
+  let formattedNumber = '';
+
+  if (selectedGameType === 'Single Digit') {
+    const n1 = document.getElementById('bet-num-1').value.trim();
+    if (!/^\d$/.test(n1)) return showToast('Enter a valid Single Digit (0 to 9)');
+    formattedNumber = n1;
+  } else if (selectedGameType === 'Jodi Digit') {
+    const n1 = document.getElementById('bet-num-1').value.trim();
+    if (!/^\d{2}$/.test(n1)) return showToast('Enter a valid 2-digit Jodi (00 to 99)');
+    formattedNumber = n1;
+  } else if (selectedGameType === 'Single Panna') {
+    const n1 = document.getElementById('bet-num-1').value.trim();
+    if (!validateSinglePanna(n1)) return showToast('Invalid Single Panna! Must be ascending unique digits with 0 only at end (e.g. 123, 480)');
+    formattedNumber = n1;
+  } else if (selectedGameType === 'Double Panna') {
+    const n1 = document.getElementById('bet-num-1').value.trim();
+    if (!validateDoublePanna(n1)) return showToast('Invalid Double Panna! Must have 2 same digits in ascending order (e.g. 223, 550)');
+    formattedNumber = n1;
+  } else if (selectedGameType === 'Triple Panna') {
+    const n1 = document.getElementById('bet-num-1').value.trim();
+    if (!validateTriplePanna(n1)) return showToast('Invalid Triple Panna! Must be 000, 111, 222...999');
+    formattedNumber = n1;
+  } else if (selectedGameType === 'Half Sangam') {
+    const n1 = document.getElementById('bet-num-1').value.trim();
+    const n2 = document.getElementById('bet-num-2').value.trim();
+    if (!/^\d$/.test(n1)) return showToast('Enter valid Open Digit (0-9)');
+    if (!validateAnyPanna(n2)) return showToast('Enter valid ascending Close Panna (e.g. 123)');
+    formattedNumber = `Open:${n1} - ClosePanna:${n2}`;
+  } else if (selectedGameType === 'Full Sangam') {
+    const n1 = document.getElementById('bet-num-1').value.trim();
+    const n2 = document.getElementById('bet-num-2').value.trim();
+    const n3 = document.getElementById('bet-num-3').value.trim();
+    if (!validateAnyPanna(n1)) return showToast('Invalid Open Panna (must be ascending e.g. 123)');
+    if (!/^\d{2}$/.test(n2)) return showToast('Invalid Jodi Digit (00-99)');
+    if (!validateAnyPanna(n3)) return showToast('Invalid Close Panna (must be ascending e.g. 678)');
+    formattedNumber = `${n1} - ${n2} - ${n3}`;
+  }
+
+  user.points -= points;
+  db.bets.unshift({
+    id: 'BET' + Date.now().toString().slice(-6),
+    phone: user.phone,
+    userName: user.name,
+    gameId: game.id,
+    gameName: game.name,
+    type: selectedGameType,
+    session: SESSION_BASED_TYPES.includes(selectedGameType) ? selectedSession : 'OPEN',
+    number: formattedNumber,
+    points: points,
+    status: 'Pending',
+    winAmount: 0,
+    date: new Date().toLocaleString()
+  });
+
+  saveDB(db);
+  updateHeaderPoints();
+  showToast(`Bid Placed! ${points} Points deducted.`);
+  navigate('play');
+}
+
+// ==================== ADD CASH ====================
+let selectedAddAmount = 500;
+function renderAddCash(container) {
+  const presets = [100, 200, 500, 1000, 2000, 3000];
+  const upiUri = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${selectedAddAmount}&cu=INR`;
+  const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUri)}`;
+
+  container.innerHTML = `
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <button onclick="navigate('home')" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300"><i class="fas fa-arrow-left text-xs"></i></button>
+        <h2 class="font-bold text-base text-white">Add Cash Points</h2>
+      </div>
+      <button onclick="navigate('deposit-history')" class="text-[11px] text-emerald-400 font-bold underline">Deposit History</button>
+    </div>
+
+    <div class="card-bg rounded-2xl p-4 space-y-4">
+      <div>
+        <label class="text-xs text-slate-400 block mb-2">Select Amount (₹100 - ₹3000)</label>
+        <div class="grid grid-cols-3 gap-2">
+          ${presets.map(amt => `
+            <button onclick="setAddAmount(${amt})" class="py-2.5 rounded-xl text-xs font-bold border transition ${selectedAddAmount === amt ? 'tab-active border-amber-500' : 'bg-slate-900 border-slate-800 text-slate-300'}">
+              ₹${amt}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 text-center text-slate-900 shadow-lg">
+        <div class="text-xs font-bold text-purple-700 mb-1">Scan & Pay via Any UPI App</div>
+        <img src="${qrImgUrl}" alt="UPI QR" class="w-44 h-44 mx-auto rounded-lg border border-slate-200 p-1" />
+        <div class="mt-2 flex items-center justify-center gap-2 bg-slate-100 py-1.5 px-3 rounded-lg">
+          <span class="text-xs font-bold text-slate-800">${UPI_ID}</span>
+          <button onclick="copyUpi()" class="text-xs text-purple-700 font-bold"><i class="fas fa-copy"></i> Copy</button>
+        </div>
+      </div>
+
+      <a href="${upiUri}" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3.5 rounded-xl shadow-lg flex items-center justify-center gap-2 text-sm transition">
+        <i class="fas fa-external-link-alt"></i>
+        <span>Pay ₹${selectedAddAmount} Direct via UPI App</span>
+      </a>
+
+      <div class="pt-2 border-t border-slate-800 space-y-3">
+        <label class="text-xs text-amber-400 font-semibold block">After Payment, Enter 12-Digit UTR Number:</label>
+        <input type="text" id="deposit-utr" maxlength="12" inputmode="numeric" placeholder="Enter 12-digit UTR / Ref No." class="input-box w-full px-4 py-3 rounded-xl text-sm font-bold tracking-widest" />
+        <button onclick="submitDeposit()" class="w-full gold-gradient text-slate-950 font-bold py-3.5 rounded-xl shadow-lg">
+          Submit UTR for Verification
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function setAddAmount(amt) {
+  selectedAddAmount = amt;
+  navigate('add-cash');
+}
+
+function copyUpi() {
+  navigator.clipboard.writeText(UPI_ID);
+  showToast('UPI ID Copied: ' + UPI_ID);
+}
+
+function submitDeposit() {
+  const utr = document.getElementById('deposit-utr').value.trim();
+  if (!/^\d{12}$/.test(utr)) {
+    return showToast('Please enter an exact 12-digit numeric UTR number');
+  }
+  const user = getUser();
+  db.deposits.unshift({
+    id: 'DEP' + Date.now().toString().slice(-6),
+    phone: user.phone,
+    amount: selectedAddAmount,
+    utr: utr,
+    status: 'Pending',
+    date: new Date().toLocaleString()
+  });
+  saveDB(db);
+  showToast('UTR Submitted! Points will be added once Admin accepts.');
+  navigate('deposit-history');
+}
+
+// ==================== WITHDRAW ====================
+function renderWithdraw(container) {
+  const user = getUser();
+  const b = user.bank || { bankName: '', holderName: '', accountNo: '', ifsc: '' };
+
+  container.innerHTML = `
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <button onclick="navigate('home')" class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-slate-300"><i class="fas fa-arrow-left text-xs"></i></button>
+        <h2 class="font-bold text-base text-white">Withdraw Points</h2>
+      </div>
+      <button onclick="navigate('withdraw-history')" class="text-[11px] text-amber-400 font-bold underline">Withdraw History</button>
+    </div>
+
+    <div class="card-bg rounded-2xl p-4 space-y-3">
+      <div class="bg-slate-900 rounded-xl p-3 flex justify-between items-center border border-slate-800">
+        <span class="text-xs text-slate-400">Available Balance</span>
+        <span class="text-base font-extrabold text-amber-400">${user.points} Points</span>
+      </div>
+
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Withdraw Amount (₹500 - ₹1,00,000)</label>
+        <input type="number" id="wd-amount" min="500" max="100000" placeholder="Enter amount (500 to 100000)" class="input-box w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-amber-400" />
+      </div>
+
+      <div class="pt-2 border-t border-slate-800">
+        <h3 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2.5">Bank Account Details</h3>
+        <div class="space-y-2.5">
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Bank Name</label>
+            <input type="text" id="wd-bank-name" value="${b.bankName}" placeholder="e.g. State Bank of India" class="input-box w-full px-3.5 py-2.5 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Account Holder Name</label>
+            <input type="text" id="wd-holder-name" value="${b.holderName}" placeholder="Full Name as per Bank" class="input-box w-full px-3.5 py-2.5 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Account Number</label>
+            <input type="text" id="wd-acc-no" value="${b.accountNo}" inputmode="numeric" placeholder="Enter Bank Account Number" class="input-box w-full px-3.5 py-2.5 rounded-xl text-xs font-mono" />
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">IFSC Code</label>
+            <input type="text" id="wd-ifsc" value="${b.ifsc}" placeholder="e.g. SBIN0001234" class="input-box w-full px-3.5 py-2.5 rounded-xl text-xs uppercase font-mono" />
+          </div>
+        </div>
+      </div>
+
+      <button onclick="submitWithdraw()" class="w-full gold-gradient text-slate-950 font-bold py-3.5 rounded-xl shadow-lg mt-2">
+        Submit Withdraw Request
+      </button>
+    </div>
+  `;
+}
+
+function submitWithdraw() {
+  const amt = parseInt(document.getElementById('wd-amount').value, 10);
+  const bankName = document.getElementById('wd-bank-name').value.trim();
+  const holderName = document.getElementById('wd-holder-name').value.trim();
+  const accountNo = document.getElementById('wd-acc-no').value.trim();
+  const ifsc = document.getElementById('wd-ifsc').value.trim().toUpperCase();
+
+  if (isNaN(amt) || amt < 500 || amt > 100000) {
+    return showToast('Withdraw amount must be between 500 and 100000');
+  }
+  if (!bankName || !holderName || !accountNo || !ifsc) {
+    return showToast('Please fill all Bank Account details');
+  }
+
+  const user = getUser();
+  if (user.points < amt) {
+    return showToast('Insufficient Points in wallet!');
+  }
+
+  user.points -= amt;
+  user.bank = { bankName, holderName, accountNo, ifsc };
+
+  db.withdrawals.unshift({
+    id: 'WD' + Date.now().toString().slice(-6),
+    phone: user.phone,
+    amount: amt,
+    bank: { bankName, holderName, accountNo, ifsc },
+    status: 'Withdraw Submit',
+    date: new Date().toLocaleString()
+  });
+
+  saveDB(db);
+  updateHeaderPoints();
+  showToast('Withdraw Submitted! Track live status below.');
+  navigate('withdraw-history');
+}
+
+// ==================== MY BIDS HISTORY ====================
+function renderMyBids(container) {
+  const user = getUser();
+  const myBets = db.bets.filter(b => b.phone === user.phone);
+  container.innerHTML = `
+    <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">My Played Games History (${myBets.length})</h2>
+    <div class="space-y-2.5">
+      ${myBets.length ? myBets.map(b => `
+        <div class="card-bg rounded-xl p-3 flex justify-between items-center">
+          <div>
+            <div class="text-xs font-bold text-white">${b.gameName} <span class="text-amber-400">(${b.type} - ${b.session})</span></div>
+            <div class="text-sm font-extrabold text-emerald-400 mt-0.5">Number: ${b.number}</div>
+            <div class="text-[10px] text-slate-400">${b.date}</div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold bg-slate-800 px-2.5 py-1 rounded-lg text-amber-400 block">${b.points} Pts</span>
+            ${b.status === 'Won'
+              ? `<span class="text-[10px] font-bold text-emerald-400 mt-1 block">WON +₹${b.winAmount}</span>`
+              : b.status === 'Lost'
+              ? `<span class="text-[10px] text-slate-500 mt-1 block">No Win</span>`
+              : `<span class="text-[10px] text-amber-300 mt-1 block">Pending</span>`
+            }
+          </div>
+        </div>
+      `).join('') : `<p class="text-xs text-slate-500 text-center py-6">You haven't placed any bids yet.</p>`}
+    </div>
+  `;
+}
+
+// ==================== SUPPORT WHATSAPP (7019532346) ====================
+function openSupport() {
+  const user = getUser();
+  const msg = `Hello DAS567 Support, I need help with my account (${user ? user.phone : ''}).`;
+  window.open(`https://wa.me/917019532346?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+// ==================== ADMIN PANEL LOGIC ====================
+function switchAdminTab(tab) {
+  adminInspectPhone = null;
+  document.querySelectorAll('.admin-tab').forEach(btn => {
+    btn.classList.remove('tab-active');
+    btn.classList.add('bg-slate-800', 'text-slate-300');
+    if (btn.dataset.atab === tab) {
+      btn.classList.add('tab-active');
+      btn.classList.remove('bg-slate-800', 'text-slate-300');
+    }
+  });
+
+  const el = document.getElementById('admin-content');
+  if (tab === 'results') renderAdminResults(el);
+  else if (tab === 'charts') renderAdminChartsEditor(el);
+  else if (tab === 'games') renderAdminGames(el);
+  else if (tab === 'users') renderAdminUsers(el);
+  else if (tab === 'deposits') renderAdminDeposits(el);
+  else if (tab === 'withdrawals') renderAdminWithdrawals(el);
+  else if (tab === 'settings') renderAdminSettings(el);
+}
+
+// 1. Admin Results
+function renderAdminResults(el) {
+  el.innerHTML = `
+    <div class="card-bg rounded-xl p-4 space-y-2.5 border border-sky-500/30">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xs font-bold text-sky-400 uppercase"><i class="fas fa-sync-alt mr-1"></i> Live Website Auto-Sync (Results + Charts)</h3>
+          <p class="text-[10px] text-slate-400">Active Website: <span class="text-emerald-400 font-mono">${db.sourceUrl || DEFAULT_SOURCE_URL}</span></p>
+        </div>
+        <label class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 cursor-pointer">
+          <input type="checkbox" ${db.autoSyncEnabled ? 'checked' : ''} onchange="toggleAutoSync(this.checked)" class="accent-emerald-500 w-4 h-4" />
+          <span>Auto</span>
+        </label>
+      </div>
+      <p class="text-[10px] text-slate-400 leading-relaxed">
+        Syncs results & panel charts automatically from <strong>${getHostLabel(db.sourceUrl || DEFAULT_SOURCE_URL)}</strong> (change website anytime in <strong>Settings</strong>). Boards reset to <code>***-**-***</code> at 1:00 AM daily.
+      </p>
+      <div class="flex items-center justify-between pt-1 gap-2">
+        <span class="text-[10px] text-slate-400">Last Sync: <strong class="text-white">${db.lastSyncTime || 'Never'}</strong></span>
+        <div class="flex gap-1.5">
+          <button onclick="forceResetAllBoardsToStars()" class="bg-slate-800 hover:bg-red-600/80 text-slate-200 font-bold px-2.5 py-1.5 rounded-lg text-[10px]">
+            Reset Boards (***)
+          </button>
+          <button onclick="syncFromExternalWebsite(false).then(() => renderAdminResults(document.getElementById('admin-content')))" class="bg-sky-600 hover:bg-sky-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs">
+            Sync Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-bg rounded-xl p-4 space-y-3 border border-amber-500/30">
+      <h3 class="text-xs font-bold text-amber-400 uppercase">Publish Result & Auto-Credit Winners</h3>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[10px] text-slate-400 block mb-1">Select Game (All 20)</label>
+          <select id="res-game-id" class="input-box w-full px-3 py-2.5 rounded-lg text-xs font-bold">
+            ${db.games.map(g => `<option value="${g.id}">${g.name} ${g.isManualOnly ? '(VIP)' : ''}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] text-slate-400 block mb-1">Session</label>
+          <select id="res-session" class="input-box w-full px-3 py-2.5 rounded-lg text-xs font-bold">
+            <option value="OPEN">OPEN Result</option>
+            <option value="CLOSE">CLOSE Result</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-[10px] text-slate-400 block mb-1">Enter 3-Digit Panna (e.g. 123 → Digit 6)</label>
+        <input type="text" id="res-panna" maxlength="3" inputmode="numeric" placeholder="3-Digit Panna" class="input-box w-full px-3 py-2.5 rounded-lg text-center text-base font-extrabold tracking-widest" />
+      </div>
+      <button onclick="publishGameResultManual()" class="w-full gold-gradient text-slate-950 font-bold py-3 rounded-xl text-xs">
+        Publish Result & Auto-Credit Winners
+      </button>
+    </div>
+
+    <div class="card-bg rounded-xl p-4 space-y-2.5">
+      <h3 class="text-xs font-bold text-emerald-400 uppercase">Direct Board Number Editor (All 20 Games)</h3>
+      <p class="text-[10px] text-slate-400">Edit Open Panna / Close Panna directly on any game board:</p>
+      <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+        ${db.games.map(g => `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${g.name}</div>
+              <div class="text-[11px] text-amber-400 font-mono">${g.openPanna}-${g.openDigit}${g.closeDigit}-${g.closePanna}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <input type="text" id="edit-op-${g.id}" value="${g.openPanna === '***' ? '' : g.openPanna}" maxlength="3" placeholder="Open" class="input-box w-12 px-1.5 py-1 rounded text-center text-[11px] font-bold" />
+              <input type="text" id="edit-cp-${g.id}" value="${g.closePanna === '***' ? '' : g.closePanna}" maxlength="3" placeholder="Close" class="input-box w-12 px-1.5 py-1 rounded text-center text-[11px] font-bold" />
+              <button onclick="directEditBoardNumber('${g.id}')" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold">Save</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <h3 class="text-xs font-bold text-slate-300 uppercase">Declared Results & Rollback (Remove Mistake)</h3>
+      ${db.resultHistory.length ? db.resultHistory.map(r => `
+        <div class="card-bg rounded-xl p-3 space-y-2 border border-slate-800">
+          <div class="flex justify-between items-center">
+            <div>
+              <div class="text-xs font-bold text-white">${r.gameName} <span class="text-amber-400">(${r.session})</span></div>
+              <div class="text-sm font-extrabold text-emerald-400">Panna: ${r.panna} | Digit: ${r.digit}</div>
+              <div class="text-[10px] text-slate-400">${r.source || 'Manual'} • ${r.date}</div>
+            </div>
+            <button onclick="rollbackResult('${r.id}')" class="bg-red-500/20 text-red-400 border border-red-500/30 px-2.5 py-1.5 rounded-lg text-[10px] font-bold">
+              <i class="fas fa-undo mr-1"></i> Undo
+            </button>
+          </div>
+          <div class="text-[10px] bg-slate-900 px-2.5 py-1.5 rounded-lg text-slate-300 flex justify-between">
+            <span>Winners Paid: <strong>${r.winnersCount}</strong></span>
+            <span>Total Credited: <strong class="text-emerald-400">+₹${r.totalCredited}</strong></span>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-500 text-center py-4">No results declared yet.</p>'}
+    </div>
+  `;
+}
+
+function forceResetAllBoardsToStars() {
+  db.games.forEach(g => {
+    g.openPanna = '***';
+    g.openDigit = '*';
+    g.closeDigit = '*';
+    g.closePanna = '***';
+  });
+  saveDB(db);
+  showToast('All 20 boards reset to ***-**-***');
+  renderAdminResults(document.getElementById('admin-content'));
+}
+
+// 2. Admin Charts Editor
+function renderAdminChartsEditor(el) {
+  const game = db.games.find(g => g.id === adminChartGameId) || db.games[0];
+  const entries = db.charts[game.id] || [];
+  const todayStr = getCurrentGamingDayKey();
+
+  el.innerHTML = `
+    <div class="card-bg rounded-xl p-4 space-y-3 border border-sky-500/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-sky-400 uppercase">Chart Number Editor (100+ Days)</h3>
+        <button onclick="syncFromExternalWebsite(false).then(() => renderAdminChartsEditor(document.getElementById('admin-content')))" class="bg-sky-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">
+          <i class="fas fa-sync-alt mr-1"></i> Sync from ${getHostLabel(db.sourceUrl || DEFAULT_SOURCE_URL)}
+        </button>
+      </div>
+      <div>
+        <label class="text-[10px] text-slate-400 block mb-1">Select Market Chart to Edit</label>
+        <select onchange="adminChartGameId=this.value; renderAdminChartsEditor(document.getElementById('admin-content'))" class="input-box w-full px-3 py-2.5 rounded-lg text-xs font-bold">
+          ${db.games.map(g => `<option value="${g.id}" ${g.id === game.id ? 'selected' : ''}>${g.name} (${(db.charts[g.id]||[]).length} days)</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 space-y-2">
+        <div class="text-[11px] font-bold text-amber-400">+ Add / Overwrite Chart Date Row</div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Date</label>
+            <input type="date" id="chart-new-date" value="${todayStr}" class="input-box w-full px-2 py-2 rounded-lg text-xs" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Open Panna</label>
+            <input type="text" id="chart-new-op" maxlength="3" inputmode="numeric" placeholder="123" class="input-box w-full px-2 py-2 rounded-lg text-center text-xs font-bold" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Close Panna</label>
+            <input type="text" id="chart-new-cp" maxlength="3" inputmode="numeric" placeholder="456" class="input-box w-full px-2 py-2 rounded-lg text-center text-xs font-bold" />
+          </div>
+        </div>
+        <button onclick="adminSaveChartRow('${game.id}')" class="w-full gold-gradient text-slate-950 font-bold py-2.5 rounded-lg text-xs">
+          Save Chart Entry
+        </button>
+      </div>
+    </div>
+
+    <div class="card-bg rounded-xl p-3 space-y-2">
+      <h4 class="text-xs font-bold text-slate-300 uppercase">${game.name} — ${entries.length} Days Chart History</h4>
+      <div class="space-y-2 max-h-80 overflow-y-auto pr-1">
+        ${entries.map((row, idx) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-lg p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="text-[10px] text-slate-400 font-mono">${row.date}</div>
+              <div class="font-bold text-white font-mono">${row.openPanna} - <span class="text-amber-400">${row.jodi}</span> - ${row.closePanna}</div>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="text" id="crow-op-${idx}" value="${row.openPanna}" maxlength="3" class="input-box w-11 px-1 py-1 rounded text-center text-[11px] font-mono" />
+              <input type="text" id="crow-cp-${idx}" value="${row.closePanna}" maxlength="3" class="input-box w-11 px-1 py-1 rounded text-center text-[11px] font-mono" />
+              <button onclick="adminUpdateExistingChartRow('${game.id}', ${idx})" class="bg-emerald-600 text-white px-2 py-1 rounded text-[10px] font-bold">Save</button>
+              <button onclick="adminDeleteChartRow('${game.id}', ${idx})" class="bg-red-600/30 text-red-400 px-2 py-1 rounded text-[10px]"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function adminSaveChartRow(gameId) {
+  const date = document.getElementById('chart-new-date').value;
+  const op = document.getElementById('chart-new-op').value.trim();
+  const cp = document.getElementById('chart-new-cp').value.trim();
+  if (!date || !/^\d{3}$/.test(op) || !/^\d{3}$/.test(cp)) {
+    return showToast('Enter valid Date, 3-digit Open Panna, and 3-digit Close Panna');
+  }
+  const jodi = `${calculatePannaDigit(op)}${calculatePannaDigit(cp)}`;
+  if (!db.charts[gameId]) db.charts[gameId] = [];
+  const idx = db.charts[gameId].findIndex(r => r.date === date);
+  const entry = { date, openPanna: op, jodi, closePanna: cp };
+  if (idx >= 0) db.charts[gameId][idx] = entry;
+  else {
+    db.charts[gameId].unshift(entry);
+    db.charts[gameId].sort((a, b) => b.date.localeCompare(a.date));
+  }
+  saveDB(db);
+  showToast('Chart Row Saved!');
+  renderAdminChartsEditor(document.getElementById('admin-content'));
+}
+
+function adminUpdateExistingChartRow(gameId, idx) {
+  const op = document.getElementById(`crow-op-${idx}`).value.trim();
+  const cp = document.getElementById(`crow-cp-${idx}`).value.trim();
+  if (!/^\d{3}$/.test(op) || !/^\d{3}$/.test(cp)) {
+    return showToast('Both Open & Close Panna must be 3 digits');
+  }
+  const jodi = `${calculatePannaDigit(op)}${calculatePannaDigit(cp)}`;
+  db.charts[gameId][idx].openPanna = op;
+  db.charts[gameId][idx].closePanna = cp;
+  db.charts[gameId][idx].jodi = jodi;
+  saveDB(db);
+  showToast('Chart Number Updated!');
+  renderAdminChartsEditor(document.getElementById('admin-content'));
+}
+
+function adminDeleteChartRow(gameId, idx) {
+  db.charts[gameId].splice(idx, 1);
+  saveDB(db);
+  showToast('Chart Row Deleted');
+  renderAdminChartsEditor(document.getElementById('admin-content'));
+}
+
+function toggleAutoSync(val) {
+  db.autoSyncEnabled = val;
+  saveDB(db);
+  showToast(val ? 'Auto-Sync Enabled' : 'Auto-Sync Paused');
+}
+
+function publishGameResultManual() {
+  const gameId = document.getElementById('res-game-id').value;
+  const session = document.getElementById('res-session').value;
+  const panna = document.getElementById('res-panna').value.trim();
+
+  if (!/^\d{3}$/.test(panna)) {
+    return showToast('Enter a valid 3-digit Panna!');
+  }
+
+  const res = applyGameResultCore(gameId, session, panna, 'Admin Manual');
+  showToast(`Result Published! ${res.winnersCount} Winners credited ₹${res.totalCredited}.`);
+  renderAdminResults(document.getElementById('admin-content'));
+}
+
+function directEditBoardNumber(gameId) {
+  const game = db.games.find(g => g.id === gameId);
+  const op = document.getElementById('edit-op-' + gameId).value.trim();
+  const cp = document.getElementById('edit-cp-' + gameId).value.trim();
+
+  if (op === '') {
+    game.openPanna = '***';
+    game.openDigit = '*';
+  } else if (/^\d{3}$/.test(op)) {
+    game.openPanna = op;
+    game.openDigit = calculatePannaDigit(op);
+  } else {
+    return showToast('Open Panna must be 3 digits or blank');
+  }
+
+  if (cp === '') {
+    game.closePanna = '***';
+    game.closeDigit = '*';
+  } else if (/^\d{3}$/.test(cp)) {
+    game.closePanna = cp;
+    game.closeDigit = calculatePannaDigit(cp);
+  } else {
+    return showToast('Close Panna must be 3 digits or blank');
+  }
+
+  updateChartForToday(game);
+  saveDB(db);
+  showToast(`${game.name} Board & Chart Updated!`);
+  renderAdminResults(document.getElementById('admin-content'));
+}
+
+function rollbackResult(resultId) {
+  const rIdx = db.resultHistory.findIndex(r => r.id === resultId);
+  if (rIdx === -1) return;
+  const res = db.resultHistory[rIdx];
+
+  res.payouts.forEach(p => {
+    if (db.users[p.phone]) {
+      db.users[p.phone].points = Math.max(0, Number(db.users[p.phone].points) - p.amount);
+    }
+  });
+
+  db.bets.forEach(b => {
+    if (b.resultId === resultId) {
+      b.status = 'Pending';
+      b.winAmount = 0;
+      delete b.resultId;
+    }
+  });
+
+  const game = db.games.find(g => g.id === res.gameId);
+  if (game && res.prevState) {
+    game.openPanna = res.prevState.openPanna;
+    game.openDigit = res.prevState.openDigit;
+    game.closePanna = res.prevState.closePanna;
+    game.closeDigit = res.prevState.closeDigit;
+  }
+
+  db.resultHistory.splice(rIdx, 1);
+  saveDB(db);
+  showToast('Result Removed & Auto-credited points rolled back!');
+  renderAdminResults(document.getElementById('admin-content'));
+}
+
+// 3. Admin Games Manager
+function renderAdminGames(el) {
+  const hostName = getHostLabel(db.sourceUrl || DEFAULT_SOURCE_URL);
+  el.innerHTML = `
+    <div class="card-bg rounded-xl p-4 space-y-3">
+      <h3 class="text-xs font-bold text-amber-400 uppercase">+ Add Extra Game</h3>
+      <input type="text" id="new-game-name" placeholder="Game Name" class="input-box w-full px-3 py-2 rounded-lg text-xs" />
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[10px] text-slate-400">Open Bid Time</label>
+          <input type="time" id="new-open-bid" value="09:00" class="input-box w-full px-2.5 py-2 rounded-lg text-xs" />
+        </div>
+        <div>
+          <label class="text-[10px] text-slate-400">Open Result Time</label>
+          <input type="time" id="new-open-res" value="09:20" class="input-box w-full px-2.5 py-2 rounded-lg text-xs" />
+        </div>
+        <div>
+          <label class="text-[10px] text-slate-400">Close Bid Time</label>
+          <input type="time" id="new-close-bid" value="10:00" class="input-box w-full px-2.5 py-2 rounded-lg text-xs" />
+        </div>
+        <div>
+          <label class="text-[10px] text-slate-400">Close Result Time</label>
+          <input type="time" id="new-close-res" value="10:20" class="input-box w-full px-2.5 py-2 rounded-lg text-xs" />
+        </div>
+      </div>
+      <button onclick="adminAddGame()" class="w-full gold-gradient text-slate-950 font-bold py-2.5 rounded-lg text-xs">Add Game</button>
+    </div>
+
+    <div class="space-y-3">
+      <h3 class="text-xs font-bold text-slate-300 uppercase">All Games ON/OFF & Timings (${db.games.length})</h3>
+      ${db.games.map((g, idx) => {
+        const isOn = g.isActive !== false;
+        return `
+        <div class="card-bg rounded-xl p-3.5 space-y-2.5 border ${isOn ? 'border-slate-800' : 'border-red-500/40 bg-red-950/10'}">
+          <div class="flex justify-between items-center gap-2">
+            <div>
+              <span class="text-sm font-bold text-white">${idx + 1}. ${g.name}</span>
+              <span class="block text-[10px] ${g.isManualOnly ? 'text-amber-400' : 'text-sky-400'}">
+                ${g.isManualOnly ? 'Manual Result (Admin Only)' : `Auto-Sync (${hostName})`}
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="toggleGameActive('${g.id}')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition flex items-center gap-1.5 ${isOn ? 'bg-emerald-500 text-slate-950' : 'bg-red-600 text-white'}">
+                <i class="fas ${isOn ? 'fa-toggle-on' : 'fa-toggle-off'}"></i>
+                <span>${isOn ? 'ON' : 'OFF'}</span>
+              </button>
+              <button onclick="adminDeleteGame('${g.id}')" class="text-red-400 text-xs px-2 py-1.5 rounded bg-red-500/10"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-[10px]">
+            <div>
+              <label class="text-slate-400">Open Bid</label>
+              <input type="time" id="ob-${g.id}" value="${g.openBidTime}" class="input-box w-full px-2 py-1.5 rounded text-xs" />
+            </div>
+            <div>
+              <label class="text-slate-400">Open Result</label>
+              <input type="time" id="or-${g.id}" value="${g.openResultTime}" class="input-box w-full px-2 py-1.5 rounded text-xs" />
+            </div>
+            <div>
+              <label class="text-slate-400">Close Bid</label>
+              <input type="time" id="cb-${g.id}" value="${g.closeBidTime}" class="input-box w-full px-2 py-1.5 rounded text-xs" />
+            </div>
+            <div>
+              <label class="text-slate-400">Close Result</label>
+              <input type="time" id="cr-${g.id}" value="${g.closeResultTime}" class="input-box w-full px-2 py-1.5 rounded text-xs" />
+            </div>
+          </div>
+          <button onclick="adminUpdateGame('${g.id}')" class="w-full bg-slate-800 hover:bg-emerald-600 text-white font-bold py-2 rounded-lg text-xs transition">Save Timings</button>
+        </div>
+      `}).join('')}
+    </div>
+  `;
+}
+
+function toggleGameActive(id) {
+  const g = db.games.find(x => x.id === id);
+  if (!g) return;
+  g.isActive = g.isActive === false ? true : false;
+  saveDB(db);
+  showToast(`${g.name} is now ${g.isActive ? 'ON (Open)' : 'OFF (Closed)'}`);
+  renderAdminGames(document.getElementById('admin-content'));
+}
+
+function adminAddGame() {
+  const name = document.getElementById('new-game-name').value.trim().toUpperCase();
+  const openBidTime = document.getElementById('new-open-bid').value;
+  const openResultTime = document.getElementById('new-open-res').value;
+  const closeBidTime = document.getElementById('new-close-bid').value;
+  const closeResultTime = document.getElementById('new-close-res').value;
+  if (!name) return showToast('Enter game name');
+  const newId = 'g' + Date.now();
+  db.games.push({
+    id: newId,
+    name,
+    isActive: true,
+    isManualOnly: false,
+    syncKeywords: [name],
+    openBidTime,
+    openResultTime,
+    closeBidTime,
+    closeResultTime,
+    openPanna: '***',
+    openDigit: '*',
+    closeDigit: '*',
+    closePanna: '***'
+  });
+  db.charts[newId] = generate100DayMonSatEntries(db.games.length, []);
+  saveDB(db);
+  showToast('New Game Added with 100+ Day Chart!');
+  renderAdminGames(document.getElementById('admin-content'));
+}
+
+function adminUpdateGame(id) {
+  const g = db.games.find(x => x.id === id);
+  g.openBidTime = document.getElementById('ob-' + id).value;
+  g.openResultTime = document.getElementById('or-' + id).value;
+  g.closeBidTime = document.getElementById('cb-' + id).value;
+  g.closeResultTime = document.getElementById('cr-' + id).value;
+  saveDB(db);
+  showToast(`${g.name} Timings Updated!`);
+}
+
+function adminDeleteGame(id) {
+  db.games = db.games.filter(x => x.id !== id);
+  saveDB(db);
+  showToast('Game Deleted');
+  renderAdminGames(document.getElementById('admin-content'));
+}
+
+// 4. Admin Users & Full Account History Inspector
+function renderAdminUsers(el) {
+  if (adminInspectPhone && db.users[adminInspectPhone]) {
+    const u = db.users[adminInspectPhone];
+    const uBets = db.bets.filter(b => b.phone === u.phone);
+    const uDeps = db.deposits.filter(d => d.phone === u.phone);
+    const uWds = db.withdrawals.filter(w => w.phone === u.phone);
+
+    el.innerHTML = `
+      <button onclick="adminInspectPhone=null; renderAdminUsers(document.getElementById('admin-content'))" class="text-xs text-amber-400 font-bold mb-2 flex items-center gap-1">
+        <i class="fas fa-arrow-left"></i> Back to All Users
+      </button>
+
+      <div class="card-bg rounded-xl p-4 space-y-2 border border-amber-500/30">
+        <div class="flex justify-between items-center">
+          <div>
+            <h3 class="text-base font-bold text-white">${u.name}</h3>
+            <p class="text-xs text-amber-400 font-mono">+91 ${u.phone} • PIN: ${u.pin}</p>
+            <p class="text-[10px] text-slate-400">Device: ${u.deviceId || 'N/A'}</p>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-slate-400 block">Balance</span>
+            <span class="text-lg font-extrabold text-emerald-400">${u.points} Pts</span>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <input type="number" id="adj-pts" placeholder="Points" class="input-box w-24 px-2.5 py-1.5 rounded-lg text-xs" />
+          <button onclick="adminAdjustPoints('${u.phone}', 1)" class="flex-1 bg-emerald-600 text-white text-xs font-bold py-1.5 rounded-lg">+ Add Pts</button>
+          <button onclick="adminAdjustPoints('${u.phone}', -1)" class="flex-1 bg-red-600 text-white text-xs font-bold py-1.5 rounded-lg">- Remove Pts</button>
+        </div>
+      </div>
+
+      <div class="card-bg rounded-xl p-3.5 space-y-1 text-xs">
+        <h4 class="font-bold text-amber-400 uppercase text-[11px] mb-1">Bank Account Details</h4>
+        <p class="text-slate-300">Bank: <strong>${u.bank?.bankName || 'Not Added'}</strong></p>
+        <p class="text-slate-300">Holder: <strong>${u.bank?.holderName || '-'}</strong></p>
+        <p class="text-slate-300">A/C No: <strong class="font-mono">${u.bank?.accountNo || '-'}</strong></p>
+        <p class="text-slate-300">IFSC: <strong class="font-mono">${u.bank?.ifsc || '-'}</strong></p>
+      </div>
+
+      <div class="card-bg rounded-xl p-3.5 space-y-2">
+        <h4 class="font-bold text-sky-400 uppercase text-[11px]">Played Games History (${uBets.length})</h4>
+        ${uBets.length ? uBets.map(b => `
+          <div class="text-[11px] border-b border-slate-800 pb-1.5 flex justify-between">
+            <span><strong>${b.gameName}</strong> (${b.type} - ${b.session}): <span class="text-amber-400 font-bold">${b.number}</span></span>
+            <span class="font-bold ${b.status === 'Won' ? 'text-emerald-400' : 'text-white'}">${b.points} Pts (${b.status})</span>
+          </div>
+        `).join('') : '<p class="text-[11px] text-slate-500">No games played.</p>'}
+      </div>
+
+      <div class="card-bg rounded-xl p-3.5 space-y-2">
+        <h4 class="font-bold text-emerald-400 uppercase text-[11px]">Deposit & Bonus History (${uDeps.length})</h4>
+        ${uDeps.length ? uDeps.map(d => `
+          <div class="text-[11px] border-b border-slate-800 pb-1.5 flex justify-between">
+            <span>+${d.amount} Pts (Ref: ${d.utr})</span>
+            <span class="font-bold text-amber-400">${d.status}</span>
+          </div>
+        `).join('') : '<p class="text-[11px] text-slate-500">No deposits.</p>'}
+      </div>
+
+      <div class="card-bg rounded-xl p-3.5 space-y-2">
+        <h4 class="font-bold text-purple-400 uppercase text-[11px]">Withdraw History (${uWds.length})</h4>
+        ${uWds.length ? uWds.map(w => `
+          <div class="text-[11px] border-b border-slate-800 pb-1.5 flex justify-between">
+            <span>₹${w.amount} (${w.bank.bankName})</span>
+            <span class="font-bold text-emerald-400">${w.status}</span>
+          </div>
+        `).join('') : '<p class="text-[11px] text-slate-500">No withdrawals.</p>'}
+      </div>
+    `;
+    return;
+  }
+
+  const userList = Object.values(db.users);
+  el.innerHTML = `
+    <h3 class="text-xs font-bold text-slate-300 uppercase">Registered Customers (${userList.length})</h3>
+    <p class="text-[11px] text-slate-400">Tap any customer to inspect bank details, PIN & full history.</p>
+    <div class="space-y-2">
+      ${userList.length ? userList.map(u => `
+        <div onclick="adminInspectPhone='${u.phone}'; renderAdminUsers(document.getElementById('admin-content'))" class="card-bg hover:border-amber-500/50 rounded-xl p-3.5 flex justify-between items-center cursor-pointer transition">
+          <div>
+            <div class="text-sm font-bold text-white">${u.name}</div>
+            <div class="text-xs text-amber-400 font-mono">+91 ${u.phone} <span class="text-slate-500">(PIN: ${u.pin})</span></div>
+            <div class="text-[10px] text-slate-500">Joined: ${u.joinedAt}</div>
+          </div>
+          <div class="text-right">
+            <span class="text-sm font-extrabold text-emerald-400 block">${u.points} Pts</span>
+            <span class="text-[10px] text-slate-400">View Details →</span>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-500 text-center py-6">No customers logged in yet.</p>'}
+    </div>
+  `;
+}
+
+function adminAdjustPoints(phone, dir) {
+  const val = parseFloat(document.getElementById('adj-pts').value);
+  if (isNaN(val) || val <= 0) return showToast('Enter valid points');
+  db.users[phone].points = Math.max(0, Number(db.users[phone].points) + (val * dir));
+  saveDB(db);
+  showToast(dir > 0 ? 'Points Added!' : 'Mistake Points Removed!');
+  renderAdminUsers(document.getElementById('admin-content'));
+}
+
+// 5. Admin Deposits Approval
+function renderAdminDeposits(el) {
+  el.innerHTML = `
+    <h3 class="text-xs font-bold text-slate-300 uppercase">Deposit & UTR Requests (${db.deposits.length})</h3>
+    <div class="space-y-2.5">
+      ${db.deposits.length ? db.deposits.map(d => `
+        <div class="card-bg rounded-xl p-3.5 space-y-2">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-sm font-extrabold text-white">₹${d.amount}</span>
+              <span class="text-xs text-amber-400 font-mono block">+91 ${d.phone}</span>
+              <span class="text-[11px] text-slate-300 font-mono block mt-0.5">Ref/UTR: <strong>${d.utr}</strong></span>
+              <span class="text-[10px] text-slate-500">${d.date}</span>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${
+              d.status === 'Accepted' ? 'bg-emerald-500/20 text-emerald-400' :
+              d.status === 'Rejected' ? 'bg-red-500/20 text-red-400' :
+              d.status === 'Cancelled' ? 'bg-slate-700 text-slate-300' : 'bg-amber-500/20 text-amber-400'
+            }">${d.status}</span>
+          </div>
+          ${d.status === 'Pending' ? `
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button onclick="processDeposit('${d.id}', 'Accepted')" class="bg-emerald-600 text-white text-[11px] font-bold py-2 rounded-lg">Accept (+Pts)</button>
+              <button onclick="processDeposit('${d.id}', 'Rejected')" class="bg-red-600 text-white text-[11px] font-bold py-2 rounded-lg">Reject</button>
+              <button onclick="processDeposit('${d.id}', 'Cancelled')" class="bg-slate-700 text-slate-200 text-[11px] font-bold py-2 rounded-lg">Cancel</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('') : '<p class="text-xs text-slate-500 text-center py-6">No deposit requests.</p>'}
+    </div>
+  `;
+}
+
+function processDeposit(id, newStatus) {
+  const dep = db.deposits.find(d => d.id === id);
+  if (!dep || dep.status !== 'Pending') return;
+  dep.status = newStatus;
+  if (newStatus === 'Accepted') {
+    if (db.users[dep.phone]) db.users[dep.phone].points += dep.amount;
+    showToast(`Accepted! ${dep.amount} Points added.`);
+  } else {
+    showToast(`Deposit marked as ${newStatus}`);
+  }
+  saveDB(db);
+  renderAdminDeposits(document.getElementById('admin-content'));
+}
+
+// 6. Admin Withdrawals Status Updater
+function renderAdminWithdrawals(el) {
+  const stages = ['Withdraw Submit', 'Withdraw Process', 'Withdraw Success', 'Withdraw Reject'];
+  el.innerHTML = `
+    <h3 class="text-xs font-bold text-slate-300 uppercase">Withdraw Requests (${db.withdrawals.length})</h3>
+    <p class="text-[10px] text-slate-400">Selecting <strong>Withdraw Reject</strong> automatically returns points back to the user's account.</p>
+    <div class="space-y-3">
+      ${db.withdrawals.length ? db.withdrawals.map(w => `
+        <div class="card-bg rounded-xl p-3.5 space-y-2.5 border ${w.status === 'Withdraw Reject' ? 'border-red-500/40' : 'border-slate-800'}">
+          <div class="flex justify-between">
+            <div>
+              <span class="text-base font-extrabold text-amber-400">₹${w.amount}</span>
+              <span class="text-xs text-white block">+91 ${w.phone}</span>
+            </div>
+            <span class="text-[10px] text-slate-400">${w.date}</span>
+          </div>
+          <div class="bg-slate-900 p-2.5 rounded-lg text-[11px] space-y-0.5 text-slate-300">
+            <div>Bank: <strong>${w.bank.bankName}</strong></div>
+            <div>Name: <strong>${w.bank.holderName}</strong></div>
+            <div>A/C: <strong class="font-mono">${w.bank.accountNo}</strong> | IFSC: <strong class="font-mono">${w.bank.ifsc}</strong></div>
+          </div>
+
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1.5">Update Withdraw Stage:</label>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${stages.map(st => {
+                const isSelected = w.status === st;
+                const btnStyle = isSelected
+                  ? (st === 'Withdraw Reject' ? 'bg-red-600 text-white' : st === 'Withdraw Success' ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-slate-950')
+                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700';
+                return `
+                  <button onclick="updateWithdrawStatus('${w.id}', '${st}')" class="py-2 px-2 rounded-lg text-[11px] font-bold transition ${btnStyle}">
+                    ${st}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs text-slate-500 text-center py-6">No withdraw requests.</p>'}
+    </div>
+  `;
+}
+
+function updateWithdrawStatus(id, newStatus) {
+  const w = db.withdrawals.find(x => x.id === id);
+  if (!w || w.status === newStatus) return;
+
+  if (newStatus === 'Withdraw Reject' && w.status !== 'Withdraw Reject' && w.status !== 'Rejected') {
+    if (db.users[w.phone]) {
+      db.users[w.phone].points = Number(db.users[w.phone].points) + Number(w.amount);
+    }
+    showToast(`Withdraw Rejected! ${w.amount} Points returned to +91 ${w.phone}.`);
+  } else if ((w.status === 'Withdraw Reject' || w.status === 'Rejected') && newStatus !== 'Withdraw Reject') {
+    if (db.users[w.phone]) {
+      db.users[w.phone].points = Math.max(0, Number(db.users[w.phone].points) - Number(w.amount));
+    }
+    showToast('Status Updated: ' + newStatus);
+  } else {
+    showToast('Status Updated: ' + newStatus);
+  }
+
+  w.status = newStatus;
+  saveDB(db);
+  renderAdminWithdrawals(document.getElementById('admin-content'));
+}
+
+// 7. Admin Settings (Dynamic Website Link Switcher for Results + Charts)
+function renderAdminSettings(el) {
+  el.innerHTML = `
+    <div class="card-bg rounded-xl p-4 space-y-3 border border-sky-500/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-sky-400 uppercase"><i class="fas fa-globe mr-1"></i> Result & Chart Source Website</h3>
+        <button onclick="resetSourceToDefault()" class="text-[10px] text-amber-400 underline font-bold">Use okboss.world</button>
+      </div>
+      <p class="text-[10px] text-slate-400 leading-relaxed">
+        Enter any Satta Matka website URL below. Both <strong>Live Results</strong> and <strong>Panel Charts</strong> will automatically fetch & sync from that website:
+      </p>
+      <div>
+        <label class="text-xs text-slate-300 block mb-1 font-semibold">Website URL (Default: https://okboss.world/)</label>
+        <input type="url" id="set-source-url" value="${db.sourceUrl || DEFAULT_SOURCE_URL}" placeholder="https://okboss.world/" class="input-box w-full px-3 py-2.5 rounded-xl text-xs font-mono text-emerald-400" />
+      </div>
+      <button onclick="saveAndSyncWebsiteNow()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2">
+        <i class="fas fa-sync-alt"></i>
+        <span>Save Website & Sync Results + Charts Now</span>
+      </button>
+    </div>
+
+    <div class="card-bg rounded-xl p-4 space-y-3">
+      <h3 class="text-xs font-bold text-amber-400 uppercase">App Security & Bonus Settings</h3>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">First Signup Bonus Points (Default: 20)</label>
+        <input type="number" id="set-bonus-pts" value="${db.signupBonusAmount}" class="input-box w-full px-3 py-2.5 rounded-xl text-sm font-bold" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Change Admin PIN</label>
+        <input type="text" id="set-admin-pin" value="${db.adminPin}" maxlength="6" class="input-box w-full px-3 py-2.5 rounded-xl text-sm font-bold" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Support WhatsApp Number (with 91)</label>
+        <input type="text" id="set-support-wa" value="${db.supportWhatsapp}" class="input-box w-full px-3 py-2.5 rounded-xl text-sm" />
+      </div>
+      <button onclick="saveAdminSettings()" class="w-full gold-gradient text-slate-950 font-bold py-3 rounded-xl text-xs">Save App Settings</button>
+    </div>
+  `;
+}
+
+function resetSourceToDefault() {
+  document.getElementById('set-source-url').value = DEFAULT_SOURCE_URL;
+  saveAndSyncWebsiteNow();
+}
+
+async function saveAndSyncWebsiteNow() {
+  let newUrl = document.getElementById('set-source-url').value.trim();
+  if (!newUrl) return showToast('Please enter a valid website URL');
+  if (!newUrl.startsWith('http://') && !newUrl.startsWith('https://')) {
+    newUrl = 'https://' + newUrl;
+  }
+  db.sourceUrl = newUrl;
+  saveDB(db);
+  showToast(`Website saved (${getHostLabel(newUrl)})! Fetching results & charts...`);
+  await syncFromExternalWebsite(false);
+}
+
+function saveAdminSettings() {
+  const newUrlEl = document.getElementById('set-source-url');
+  const newBonus = parseInt(document.getElementById('set-bonus-pts').value, 10);
+  const newPin = document.getElementById('set-admin-pin').value.trim();
+  const newWa = document.getElementById('set-support-wa').value.trim();
+  if (newUrlEl && newUrlEl.value.trim()) db.sourceUrl = newUrlEl.value.trim();
+  if (!isNaN(newBonus) && newBonus >= 0) db.signupBonusAmount = newBonus;
+  if (newPin.length >= 4) db.adminPin = newPin;
+  if (newWa) db.supportWhatsapp = newWa;
+  saveDB(db);
+  showToast('Settings Updated!');
+}
+
+// ==================== BOOT APP ====================
+if (currentUserPhone && db.users[currentUserPhone]) {
+  enterMainApp();
+}
+</script>
+</body>
+</html>
 
